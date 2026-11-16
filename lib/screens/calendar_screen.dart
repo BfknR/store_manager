@@ -40,6 +40,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
+  Future<void> openDay(DateTime day) async {
+    await DayViewSheet.show(context, day);
+    // Events may have been deleted or products edited.
+    if (mounted) setState(() {});
+  }
+
   // Step 12 (add menu) is not built yet.
   void showComingSoon(String what) {
     ScaffoldMessenger.of(context)
@@ -77,8 +83,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   focusedDay = day;
                   setState(() {});
                 },
-                onDaySelected: (selectedDay, focused) =>
-                    DayViewSheet.show(context, selectedDay),
+                onDaySelected: (selectedDay, focused) => openDay(selectedDay),
                 calendarBuilders: CalendarBuilders(
                   dowBuilder: (context, day) => Center(
                     child: Text(

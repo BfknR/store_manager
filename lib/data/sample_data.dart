@@ -295,3 +295,8 @@ List<StoreEvent> eventsForDay(DateTime day) {
   });
   return events;
 }
+
+/// Removes the event with [id] (all repeats of a weekly event). In memory only.
+void deleteEvent(String id) {
+  sampleEvents.removeWhere((e) => e.id == id);
+}

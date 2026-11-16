@@ -72,7 +72,10 @@ Secondary screens (A03, A04, A06, A07) open with `Navigator.push` over the whole
   - The week starts on Monday, and today is highlighted.
   - Each day cell shows up to 2 small coloured event bars with a shortened title, plus "+N" when there are more.
 - **Day view:** tapping a day opens a bottom sheet covering about 85 % of the screen. It shows the weekday, the date, and one card per event (title, time, type). Swiping it down or tapping outside returns to the month.
-- **Event pop-up:** tapping an event card opens a dialog with all its details, plus **Edit** (opens A07) and **Delete**.
+- **Event pop-up:** tapping an event card opens a dialog showing the game, title, type label, weekday and date, time, "Repeats weekly" and notes.
+  - Normal events have **Delete**, **Close** and **Edit** (opens A07). Delete asks for confirmation; for a weekly event it removes every week.
+  - Release events (generated from a product) have **Close** and **View product** (opens A03) instead, with a note that the date is changed by editing the product.
+  - The day view and the month refresh after the pop-up closes.
 - **Add button:** the + opens a small menu with **Add event** (A07) and **Add product** (A04).
 - **Event colours:** by type. Tournament uses the primary purple, Release orange, Other grey.
 - **Releases:** every product with a release date automatically appears as an all-day Release event on that date. These events aren't stored separately: to change one, edit the product.
