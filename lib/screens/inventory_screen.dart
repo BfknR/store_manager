@@ -7,6 +7,7 @@ import '../widgets/game_chips.dart';
 import '../widgets/inventory_card.dart';
 import '../widgets/product_grid.dart';
 import 'collection_screen.dart';
+import 'product_details_screen.dart';
 
 /// A02 - InventoryScreen: products by game, grouped by collection or all.
 class InventoryScreen extends StatefulWidget {
@@ -40,7 +41,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  // A03 and A04 are not built yet.
+  void openProduct(Product product) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProductDetailsScreen(product: product),
+      ),
+    );
+  }
+
+  // A04 is not built yet.
   void showComingSoon(String what) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("$what coming soon")));
@@ -89,7 +99,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   Widget buildAllProducts() {
     return ProductGrid(
       products: filteredProducts,
-      onProductPressed: (product) => showComingSoon("Product details"),
+      onProductPressed: (product) => openProduct(product),
     );
   }
 
@@ -116,11 +126,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             onTap: () => openCollection(collection),
           ),
         for (final product in looseProducts)
-          productCard(
-            context,
-            product,
-            (product) => showComingSoon("Product details"),
-          ),
+          productCard(context, product, (product) => openProduct(product)),
       ],
     );
   }

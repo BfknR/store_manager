@@ -153,3 +153,17 @@ final List<Product> sampleProducts = [
     soldUnits: 12,
   ),
 ];
+
+Game? gameById(String id) {
+  for (final game in sampleGames) {
+    if (game.id == id) return game;
+  }
+  return null;
+}
+
+Collection? collectionById(String? id) {
+  for (final collection in sampleCollections) {
+    if (collection.id == id) return collection;
+  }
+  return null;
+}

@@ -39,7 +39,9 @@ Even though the app is custom-made it must be open for new potential clients.
 
 ---
 ### A00 - Main Scaffold
-All screens have access to the BottomNavigationBar, this bar has 3 options. It shows icons only, without labels. Calendar is in the middle and is the screen the app opens on. Pressing back on another tab returns to Calendar.
+The three main screens (A01, A02, A05) share the BottomNavigationBar. It has 3 options, shows icons only without labels, and has Calendar in the middle as the screen the app opens on. Pressing back on another tab returns to Calendar.
+
+Secondary screens (A03, A04, A06) open with `Navigator.push` over the whole app, so the bottom bar is hidden while they're open. The sketches show the bar on those screens too, but we decided to keep navigation simple.
 
 | Tab       | Screen |
 | --------- | ------ |
@@ -105,7 +107,17 @@ All screens have access to the BottomNavigationBar, this bar has 3 options. It s
 | Element    | Action                                                   |
 | ---------- | -------------------------------------------------------- |
 | EditButton | Opens ProductEditingScreen(A04) of the selected product. |
-| Back       | Takes you back to A02.                                   |
+| Back       | Takes you back to A02 (or A06 if opened from a collection). |
+
+**Layout notes:**
+- A full-width image at the top (300 px tall), with a placeholder until real images exist. There is no app bar: a round back button floats over the top-left corner of the image.
+- The game name is shown in small coloured text above the full product name.
+- The fields are shown in three groups:
+  - Stock (red when it's 0) and Sales.
+  - Selling price and Distributor price.
+  - Release date, Collection and Type.
+- Units reserved for tournaments will be added when the tournament reserve is implemented (services phase).
+- The edit button is a round floating button with a pencil, at the bottom right.
 
 ---
 

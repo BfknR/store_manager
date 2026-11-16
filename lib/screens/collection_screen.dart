@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../models/collection.dart';
 import '../widgets/product_grid.dart';
+import 'product_details_screen.dart';
 
 /// Products of one collection, opened from a collection card on A02.
 class CollectionScreen extends StatelessWidget {
@@ -21,11 +22,12 @@ class CollectionScreen extends StatelessWidget {
         padding: const EdgeInsets.only(top: 12),
         child: ProductGrid(
           products: products,
-          // A03 is not built yet.
-          onProductPressed: (product) => ScaffoldMessenger.of(context)
-              .showSnackBar(
-                SnackBar(content: Text("Product details coming soon")),
-              ),
+          onProductPressed: (product) => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ProductDetailsScreen(product: product),
+            ),
+          ),
         ),
       ),
     );
