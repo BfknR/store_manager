@@ -122,17 +122,39 @@ Secondary screens (A03, A04, A06) open with `Navigator.push` over the whole app,
 ---
 
 ### A04 - ProductEditingScreen
-**Purpose:** Edit product details such as sold units, stock left and release date.
+**Purpose:** Create a new product or edit an existing one.
 
-**Sketch:**
+**Sketch:** (superseded by the design below)
 ![[ProductEditingScreen.jpg]]
+
+**Layout:** a regular form screen that opens over the whole app.
+- **App bar** with a ✕ close button and the title "Edit product" or "New product". When editing, a ⋮ menu has **Delete product**.
+- **Image box** (160 px) with the product-type placeholder. Adding an image is disabled until Firebase Storage exists.
+- **Product:**
+  - Game\* (dropdown).
+  - Collection (dropdown with only that game's collections, plus "None"). It resets when the game changes.
+  - Type\* (dropdown).
+  - Name\*.
+- **Stock:** Stock and Sales use a − / number / + stepper, and you can also type the number. When editing, a "was X" line appears under a changed value.
+- **Prices:**
+  - Selling price\* and Distributor price, in €. Both comma and dot work as the decimal separator.
+  - A live **Margin** line below them: selling − distributor, in € and %.
+- **Dates:** Release date opens a date picker and can be cleared.
+- **Save** is a full-width button pinned to the bottom, above the keyboard. It's disabled until something has changed.
+
 **Actions:**
 
-| Element     | Action                                                                  |
-| ----------- | ----------------------------------------------------------------------- |
-| SaveButton  | Saves every modified field on the screen.                               |
-| Back        | Takes you back to A03.                                                  |
-| InputFields | Several input fields where the user can modify the info of the product. |
+| Element      | Action                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| SaveButton   | Checks the required fields (\*) and non-negative numbers, saves, and closes the screen. A03 and A02 show the change straight away. |
+| Close / Back | With unsaved changes, asks "Discard changes?" first.                                     |
+| Delete       | Asks for confirmation, deletes the product, and returns to A02.                          |
+
+**Opening it:**
+- The A03 edit button opens it with the product filled in.
+- The A02 **+** opens it blank, with the game already set if a game chip is selected.
+
+Until Firebase is connected, saves and deletes stay in memory and are lost when the app restarts.
 
 ---
 

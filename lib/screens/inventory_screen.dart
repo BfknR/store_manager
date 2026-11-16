@@ -8,6 +8,7 @@ import '../widgets/inventory_card.dart';
 import '../widgets/product_grid.dart';
 import 'collection_screen.dart';
 import 'product_details_screen.dart';
+import 'product_editing_screen.dart';
 
 /// A02 - InventoryScreen: products by game, grouped by collection or all.
 class InventoryScreen extends StatefulWidget {
@@ -32,28 +33,38 @@ class _InventoryScreenState extends State<InventoryScreen> {
       .where((c) => selectedGameId == null || c.gameId == selectedGameId)
       .toList();
 
-  void openCollection(Collection collection) {
-    Navigator.push(
+  // Each "open" waits for the screen to close and then rebuilds,
+  // so edits, new products and deletions show up straight away.
+
+  Future<void> openCollection(Collection collection) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => CollectionScreen(collection: collection),
       ),
     );
+    if (mounted) setState(() {});
   }
 
-  void openProduct(Product product) {
-    Navigator.push(
+  Future<void> openProduct(Product product) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => ProductDetailsScreen(product: product),
       ),
     );
+    if (mounted) setState(() {});
   }
 
-  // A04 is not built yet.
-  void showComingSoon(String what) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text("$what coming soon")));
+  Future<void> openNewProduct() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            ProductEditingScreen(initialGameId: selectedGameId),
+      ),
+    );
+    if (mounted) setState(() {});
   }
 
   @override
@@ -90,7 +101,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: "Add",
-        onPressed: () => showComingSoon("Adding products"),
+        onPressed: openNewProduct,
         child: Icon(Icons.add),
       ),
     );

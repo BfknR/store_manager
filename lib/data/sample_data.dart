@@ -167,3 +167,18 @@ Collection? collectionById(String? id) {
   }
   return null;
 }
+
+/// Adds [product], or replaces the one with the same id. In memory only.
+void saveProduct(Product product) {
+  final index = sampleProducts.indexWhere((p) => p.id == product.id);
+  if (index == -1) {
+    sampleProducts.add(product);
+  } else {
+    sampleProducts[index] = product;
+  }
+}
+
+/// Removes the product with [id]. In memory only.
+void deleteProduct(String id) {
+  sampleProducts.removeWhere((p) => p.id == id);
+}

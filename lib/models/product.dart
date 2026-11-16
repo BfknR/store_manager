@@ -66,3 +66,14 @@ class Product {
   @override
   int get hashCode => id.hashCode;
 }
+
+/// Product types the app offers in the editing form.
+const List<String> productTypes = [
+  "Booster",
+  "Display",
+  "Deck",
+  "Bundle",
+  "Prerelease",
+  "Accessory",
+  "Other",
+];

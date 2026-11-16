@@ -4,10 +4,11 @@ import '../data/sample_data.dart';
 import '../models/product.dart';
 import '../styles/app_styles.dart';
 import '../widgets/image_placeholder.dart';
+import 'product_editing_screen.dart';
 
 /// A03 - ProductDetailsScreen: data of one product.
 /// Opens over the whole app (no bottom bar).
-class ProductDetailsScreen extends StatelessWidget {
+class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({super.key, required this.product});
 
   final Product product;
@@ -15,7 +16,32 @@ class ProductDetailsScreen extends StatelessWidget {
   static const double imageHeight = 300;
 
   @override
+  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
+}
+
+class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+  /// Replaced after a save in A04.
+  late Product product = widget.product;
+
+  Future<void> openEditor() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProductEditingScreen(product: product),
+      ),
+    );
+    if (!mounted) return;
+    if (result == ProductEditingScreen.deleted) {
+      Navigator.pop(context);
+    } else if (result is Product) {
+      product = result;
+      setState(() {});
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    const imageHeight = ProductDetailsScreen.imageHeight;
     final colors = Theme.of(context).colorScheme;
     final game = gameById(product.gameId);
     final collection = collectionById(product.collectionId);
@@ -82,10 +108,7 @@ class ProductDetailsScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: "Edit",
-        // A04 is not built yet.
-        onPressed: () => ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text("Product editing coming soon"))),
+        onPressed: openEditor,
         child: Icon(Icons.edit),
       ),
     );
