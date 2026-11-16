@@ -1,0 +1,134 @@
+---
+up: "[[PROJECT - Desenvolupament d'aplicacions mòbils per a iOS i Android amb Flutter]]"
+---
+# Design Doc: Store Manager
+
+## 1. App overview
+**Name:** Store Manager
+**Platforms:** iOS and Android (Flutter)
+**Client:** El Encuentro, a hobby store focused on card games which has many problems with distributors and they want to keep a stock register on what they order and what they receive.
+**Problem it solves:** Distributors sometimes don’t send all the product the store asked for and as they only charge the ones they send, there’s no register of how many they didn’t send.
+
+**Summary:** An inventory application focused on card games with filters by games and collections. It needs to register amount of stock ordered to the distributors (allowing different ones for each product), received product and product left.
+
+This app must be ready to be updated adapting to the needs of the store as it’s a custom app for them.
+
+Even though the app is custom-made it must be open for new potential clients.
+
+## 2. Features to develop
+
+| ID  | Feature        | Description                                                                                                                                       | Priority (Must / Should / Could) | Screens |
+| --- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------- |
+| F01 | Inventory      | Register, add, remove and view stock of different products.                                                                                       | Must                             |         |
+| F02 | Invoice Reader | Receive a PDF with an invoice, understand which products have been bought to a distributor and suggest an inventory modification to adjust to it. | Could                            |         |
+| F03 | Data analysis  | Provide graphs and information on how each product is performing, including tournament tickets.                                                   | Could                            |         |
+| F04 | SumUp API      | Read from sumup api which purchases have been made and link the inventory to it.                                                                  | Should                           |         |
+| F05 | Calendar       | Show a calendar with product releases and product needed for events.<br>Link to Google Calendar if possible.                                      | Must                             |         |
+
+## 3. Screen list
+### Summary
+
+| Code | Name                 | Description                                                                                                                                                                    |
+| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A01  | CalendarScreen       | Main screen of the application. View and manage events and product releases.                                                                                                   |
+| A02  | InventoryScreen      | List of all the different products registered in the inventory.                                                                                                                |
+| A03  | ProductDetailsScreen | Data of a specific selected product. Release date, distributor’s price, selling price, sold units, available units, etc.                                                       |
+| A04  | ProductEditingScreen | Updates the data of a product, must have all the fields on ProductDetailsScreen but open to modification. When creating a product it will open a blank version of this screen. |
+| A05  | StatsScreen          | A dashboard with several graphs showing information on events and products performance customizable.                                                                           |
+
+---
+### A00 - Main Scaffold
+All screens have access to the BottomNavigationBar, this bar has 3 options:
+
+| Tab       | Screen |
+| --------- | ------ |
+| Calendar  | A01    |
+| Inventory | A02    |
+| Stats     | A05    |
+
+
+### A01 - CalendarScreen
+**Purpose:** View and edit events (Tournaments and product releases).
+**Sketch:**
+![[CalendarScreen.jpg]]
+![[DayView.jpg]]
+**Actions:**
+
+| Element     | Action                                                                          |
+| ----------- | ------------------------------------------------------------------------------- |
+| AddButton   | Gives the option to add an event or a product.                                  |
+| ViewEvent   | Tapping an event opens a detail pop-up with info on this event.                 |
+| CheckDate   | Tapping on a date opens a day view that shows all events happening that day.    |
+| BackToMonth | When day view is open, a back button appears that takes you back to month view. |
+
+---
+
+### A02 - InventoryScreen
+**Purpose:** View and edit products, divided by category and collections.
+
+**Sketch:
+![[InventoryScreen.jpg]]
+**Actions:**
+
+| Element      | Action                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| AddButton    | Gives the option to add an event or a product.                                                                                 |
+| ShowAll      | A toggle that changes between viewing all products or viewing them grouped by collection.                                      |
+| Scroll Chips | A horizontal list of chips with all the categories on the inventory. Pressing them changes the active category we are viewing. |
+| Cards        | Grid of cards showing either collections or products. Pressing them opens ProductDetailsScreen(A03).                           |
+
+---
+
+### A03 - ProductDetailsScreen
+**Purpose:** View product details such as sold units, stock left and amount that must be kept for tournaments.
+
+**Sketch:**
+![[ProductDetailScreen.jpg]]
+
+**Actions:**
+
+| Element    | Action                                                   |
+| ---------- | -------------------------------------------------------- |
+| EditButton | Opens ProductEditingScreen(A04) of the selected product. |
+| Back       | Takes you back to A02.                                   |
+
+---
+
+### A04 - ProductEditingScreen
+**Purpose:** Edit product details such as sold units, stock left and release date.
+
+**Sketch:**
+![[ProductEditingScreen.jpg]]
+**Actions:**
+
+| Element     | Action                                                                  |
+| ----------- | ----------------------------------------------------------------------- |
+| SaveButton  | Saves every modified field on the screen.                               |
+| Back        | Takes you back to A03.                                                  |
+| InputFields | Several input fields where the user can modify the info of the product. |
+
+---
+
+### A05 - StatsScreen
+**Purpose:** A dashboard with several graphs showing information on events and products performance customizable. It will start with some default charts to avoid overscoping.
+
+**Sketch:**
+![[StatsScreen.jpg]]
+---
+
+## 4. Backend endpoints
+
+I will mainly use a Firebase database for most the data saved on the app.
+This will evolve into Firebase Auth once new clients join it.
+I also have plans to connect it to the SumUp API which is the one used by the store to manage sales.
+
+
+## 5. Technical decisions
+Based on the class project (receipts_app).
+
+| Topic       | Choice                                                                                       |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| Navigation  | `Navigator` (push/pop) for detail screens. Bottom bar handled by `HomeScreen` with `IndexedStack` |
+| State       | `setState`                                                                                   |
+| Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/repositories`, `lib/styles/app_styles.dart` |
+| Styles      | Shared colours, text styles and separators in `AppStyles`                                    |
