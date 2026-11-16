@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+
+import '../models/product.dart';
+import 'image_placeholder.dart';
+import 'inventory_card.dart';
+
+/// Two-column grid of product cards.
+class ProductGrid extends StatelessWidget {
+  const ProductGrid({
+    super.key,
+    required this.products,
+    required this.onProductPressed,
+  });
+
+  final List<Product> products;
+  final Function(Product) onProductPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    if (products.isEmpty) {
+      return Center(child: Text("No products"));
+    }
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+      gridDelegate: inventoryGridDelegate,
+      itemCount: products.length,
+      itemBuilder: (context, index) =>
+          productCard(context, products[index], onProductPressed),
+    );
+  }
+}
+
+/// Grid layout shared by the inventory screens: 2 tall columns.
+const inventoryGridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+  crossAxisCount: 2,
+  childAspectRatio: 0.7,
+  crossAxisSpacing: 8,
+  mainAxisSpacing: 8,
+);
+
+/// Card for a product: name and stock, stock in red when it's 0.
+Widget productCard(
+  BuildContext context,
+  Product product,
+  Function(Product) onPressed,
+) {
+  return InventoryCard(
+    title: product.name,
+    subtitle: "Stock: ${product.stock}",
+    subtitleColor: product.stock == 0
+        ? Theme.of(context).colorScheme.error
+        : null,
+    icon: ImagePlaceholder.iconForType(product.type),
+    imageUrl: product.imageUrl,
+    onTap: () => onPressed(product),
+  );
+}

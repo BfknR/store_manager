@@ -35,15 +35,16 @@ Even though the app is custom-made it must be open for new potential clients.
 | A03  | ProductDetailsScreen | Data of a specific selected product. Release date, distributor’s price, selling price, sold units, available units, etc.                                                       |
 | A04  | ProductEditingScreen | Updates the data of a product, must have all the fields on ProductDetailsScreen but open to modification. When creating a product it will open a blank version of this screen. |
 | A05  | StatsScreen          | A dashboard with several graphs showing information on events and products performance customizable.                                                                           |
+| A06  | CollectionScreen     | Products of one collection. Opened from a collection card on A02.                                                                                                              |
 
 ---
 ### A00 - Main Scaffold
-All screens have access to the BottomNavigationBar, this bar has 3 options:
+All screens have access to the BottomNavigationBar, this bar has 3 options. It shows icons only, without labels. Calendar is in the middle and is the screen the app opens on. Pressing back on another tab returns to Calendar.
 
 | Tab       | Screen |
 | --------- | ------ |
-| Calendar  | A01    |
 | Inventory | A02    |
+| Calendar  | A01    |
 | Stats     | A05    |
 
 
@@ -73,9 +74,23 @@ All screens have access to the BottomNavigationBar, this bar has 3 options:
 | Element      | Action                                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | AddButton    | Gives the option to add an event or a product.                                                                                 |
-| ShowAll      | A toggle that changes between viewing all products or viewing them grouped by collection.                                      |
-| Scroll Chips | A horizontal list of chips with all the categories on the inventory. Pressing them changes the active category we are viewing. |
-| Cards        | Grid of cards showing either collections or products. Pressing them opens ProductDetailsScreen(A03).                           |
+| ShowAll      | A toggle that changes between viewing all products or viewing them grouped by collection. Default: grouped by collection.     |
+| Scroll Chips | A horizontal list of chips with all the categories on the inventory. Pressing them changes the active category we are viewing. The first chip is "All games". |
+| Cards        | 2-column grid of cards. A product card opens ProductDetailsScreen(A03). A collection card opens CollectionScreen(A06). |
+
+**Layout notes:**
+- The screen keeps an app bar for now, even though the sketch has none.
+- Cards show the picture, the name, and a short line underneath: stock for products (red when it's 0), the number of products for collections.
+- Until real images exist, cards show a placeholder icon chosen by product type.
+- In grouped mode, products without a collection (e.g. accessories) show as normal product cards after the collection cards.
+
+### A06 - CollectionScreen
+**Purpose:** Show the products of a single collection, in the same 2-column grid as A02.
+
+| Element | Action                                        |
+| ------- | --------------------------------------------- |
+| Cards   | Pressing a product opens ProductDetailsScreen(A03). |
+| Back    | Takes you back to A02.                        |
 
 ---
 

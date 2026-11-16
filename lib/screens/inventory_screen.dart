@@ -1,14 +1,130 @@
 import 'package:flutter/material.dart';
 
-/// A02 - InventoryScreen. Empty for now.
-class InventoryScreen extends StatelessWidget {
+import '../data/sample_data.dart';
+import '../models/collection.dart';
+import '../models/product.dart';
+import '../widgets/game_chips.dart';
+import '../widgets/inventory_card.dart';
+import '../widgets/product_grid.dart';
+import 'collection_screen.dart';
+
+/// A02 - InventoryScreen: products by game, grouped by collection or all.
+class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
+
+  @override
+  State<InventoryScreen> createState() => _InventoryScreenState();
+}
+
+class _InventoryScreenState extends State<InventoryScreen> {
+  /// null means "All games".
+  String? selectedGameId;
+
+  /// false = grouped by collection (default), true = every product.
+  bool showAll = false;
+
+  List<Product> get filteredProducts => sampleProducts
+      .where((p) => selectedGameId == null || p.gameId == selectedGameId)
+      .toList();
+
+  List<Collection> get filteredCollections => sampleCollections
+      .where((c) => selectedGameId == null || c.gameId == selectedGameId)
+      .toList();
+
+  void openCollection(Collection collection) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CollectionScreen(collection: collection),
+      ),
+    );
+  }
+
+  // A03 and A04 are not built yet.
+  void showComingSoon(String what) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text("$what coming soon")));
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Inventory")),
-      body: Center(child: Text("Inventory screen")),
+      body: Column(
+        children: [
+          GameChips(
+            games: sampleGames,
+            selectedGameId: selectedGameId,
+            onSelected: (gameId) {
+              selectedGameId = gameId;
+              setState(() {});
+            },
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: IconButton.outlined(
+                tooltip: showAll ? "Group by collection" : "Show all products",
+                isSelected: showAll,
+                icon: Icon(Icons.grid_view),
+                onPressed: () {
+                  showAll = !showAll;
+                  setState(() {});
+                },
+              ),
+            ),
+          ),
+          Expanded(child: showAll ? buildAllProducts() : buildGrouped()),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: "Add",
+        onPressed: () => showComingSoon("Adding products"),
+        child: Icon(Icons.add),
+      ),
     );
   }
+
+  Widget buildAllProducts() {
+    return ProductGrid(
+      products: filteredProducts,
+      onProductPressed: (product) => showComingSoon("Product details"),
+    );
+  }
+
+  /// Collection cards first, then products that don't belong to a collection.
+  Widget buildGrouped() {
+    final collections = filteredCollections;
+    final looseProducts = filteredProducts
+        .where((p) => p.collectionId == null)
+        .toList();
+    if (collections.isEmpty && looseProducts.isEmpty) {
+      return Center(child: Text("No products"));
+    }
+    return GridView(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+      gridDelegate: inventoryGridDelegate,
+      children: [
+        for (final collection in collections)
+          InventoryCard(
+            title: collection.name,
+            subtitle: productCount(collection) == 1
+                ? "1 product"
+                : "${productCount(collection)} products",
+            icon: Icons.collections_bookmark,
+            onTap: () => openCollection(collection),
+          ),
+        for (final product in looseProducts)
+          productCard(
+            context,
+            product,
+            (product) => showComingSoon("Product details"),
+          ),
+      ],
+    );
+  }
+
+  int productCount(Collection collection) =>
+      sampleProducts.where((p) => p.collectionId == collection.id).length;
 }

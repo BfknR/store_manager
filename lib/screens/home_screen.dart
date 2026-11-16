@@ -5,6 +5,7 @@ import 'inventory_screen.dart';
 import 'stats_screen.dart';
 
 /// A00 - Main Scaffold: holds the three tabs and the bottom navigation bar.
+/// Calendar is the main screen, so it sits in the middle and opens first.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -13,17 +14,18 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int selectedIndex = 0;
+  static const int calendarIndex = 1;
+  int selectedIndex = calendarIndex;
 
   @override
   Widget build(BuildContext context) {
-    final screens = [CalendarScreen(), InventoryScreen(), StatsScreen()];
+    final screens = [InventoryScreen(), CalendarScreen(), StatsScreen()];
     return PopScope(
       // Back from Inventory or Stats returns to Calendar before leaving the app.
-      canPop: selectedIndex == 0,
+      canPop: selectedIndex == calendarIndex,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
-          selectedIndex = 0;
+          selectedIndex = calendarIndex;
           setState(() {});
         }
       },
@@ -31,20 +33,27 @@ class _HomeScreenState extends State<HomeScreen> {
         body: IndexedStack(index: selectedIndex, children: screens),
         bottomNavigationBar: NavigationBar(
           selectedIndex: selectedIndex,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
           onDestinationSelected: (value) {
             selectedIndex = value;
             setState(() {});
           },
           destinations: [
             NavigationDestination(
-              icon: Icon(Icons.calendar_month),
+              icon: Icon(Icons.category_outlined),
+              selectedIcon: Icon(Icons.category),
+              label: "Inventory",
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.calendar_today_outlined),
+              selectedIcon: Icon(Icons.calendar_today),
               label: "Calendar",
             ),
             NavigationDestination(
-              icon: Icon(Icons.inventory_2),
-              label: "Inventory",
+              icon: Icon(Icons.pie_chart_outline),
+              selectedIcon: Icon(Icons.pie_chart),
+              label: "Stats",
             ),
-            NavigationDestination(icon: Icon(Icons.bar_chart), label: "Stats"),
           ],
         ),
       ),
