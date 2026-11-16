@@ -36,12 +36,13 @@ Even though the app is custom-made it must be open for new potential clients.
 | A04  | ProductEditingScreen | Updates the data of a product, must have all the fields on ProductDetailsScreen but open to modification. When creating a product it will open a blank version of this screen. |
 | A05  | StatsScreen          | A dashboard with several graphs showing information on events and products performance customizable.                                                                           |
 | A06  | CollectionScreen     | Products of one collection. Opened from a collection card on A02.                                                                                                              |
+| A07  | EventEditingScreen   | Create or edit an event (tournament, release or other). Opened from A01.                                                                                                       |
 
 ---
 ### A00 - Main Scaffold
 The three main screens (A01, A02, A05) share the BottomNavigationBar. It has 3 options, shows icons only without labels, and has Calendar in the middle as the screen the app opens on. Pressing back on another tab returns to Calendar.
 
-Secondary screens (A03, A04, A06) open with `Navigator.push` over the whole app, so the bottom bar is hidden while they're open. The sketches show the bar on those screens too, but we decided to keep navigation simple.
+Secondary screens (A03, A04, A06, A07) open with `Navigator.push` over the whole app, so the bottom bar is hidden while they're open. The sketches show the bar on those screens too, but we decided to keep navigation simple.
 
 | Tab       | Screen |
 | --------- | ------ |
@@ -63,6 +64,30 @@ Secondary screens (A03, A04, A06) open with `Navigator.push` over the whole app,
 | ViewEvent   | Tapping an event opens a detail pop-up with info on this event.                 |
 | CheckDate   | Tapping on a date opens a day view that shows all events happening that day.    |
 | BackToMonth | When day view is open, a back button appears that takes you back to month view. |
+
+**Design (agreed):**
+- **Package:** the month grid uses [`table_calendar`](https://pub.dev/packages/table_calendar). We draw the header, event bars, day view, pop-up and add menu ourselves.
+- **Month view:**
+  - No app bar. The header shows the year in small text above the month name, as in the sketch, with ‹ › arrows; swiping left or right also changes month.
+  - The week starts on Monday, and today is highlighted.
+  - Each day cell shows up to 2 small coloured event bars with a shortened title, plus "+N" when there are more.
+- **Day view:** tapping a day opens a bottom sheet covering about 85 % of the screen. It shows the weekday, the date, and one card per event (title, time, type). Swiping it down or tapping outside returns to the month.
+- **Event pop-up:** tapping an event card opens a dialog with all its details, plus **Edit** (opens A07) and **Delete**.
+- **Add button:** the + opens a small menu with **Add event** (A07) and **Add product** (A04).
+- **Event colours:** by type. Tournament uses the primary purple, Release orange, Other grey.
+- **Releases:** every product with a release date automatically appears as an all-day Release event on that date. These events aren't stored separately: to change one, edit the product.
+- **Weekly events:** an event can be marked "Repeats weekly" and then shows on the same weekday every week from its start date.
+
+### A07 - EventEditingScreen
+**Purpose:** Create or edit an event. It's a form like A04:
+- Title\*
+- Type\* (Tournament / Release / Other)
+- Game (optional)
+- Date\*, all-day switch, start and end time
+- Repeats weekly
+- Notes
+
+It uses the same pinned Save button, discard confirmation and delete menu as A04.
 
 ---
 
@@ -181,6 +206,7 @@ Based on the class project (receipts_app).
 | State       | `setState`                                                                                   |
 | Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (sample data), `lib/repositories`, `lib/styles/app_styles.dart` |
 | Styles      | Shared colours, text styles and separators in `AppStyles`                                    |
+| Packages    | `table_calendar` for the A01 month grid                                                     |
 
 ## 6. Data model
 The first version only has what the screens need. Orders, deliveries, distributors and the tournament reserve will be added when the services are implemented.
@@ -193,5 +219,6 @@ The first version only has what the screens need. Orders, deliveries, distributo
 | `Game`       | id, name                                                                                                                       |
 | `Collection` | id, gameId, name, releaseDate?                                                                                                 |
 | `Product`    | id, name, gameId, collectionId?, type, imageUrl?, releaseDate?, distributorPrice, sellingPrice, stock, soldUnits               |
+| `StoreEvent` | id, title, type, gameId?, start, end?, allDay, repeatsWeekly, notes?, productId? (set on automatic release events) |
 
 Until Firebase is connected, the screens read sample data from `lib/data/sample_data.dart`.

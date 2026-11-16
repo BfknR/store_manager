@@ -1,6 +1,7 @@
 import '../models/collection.dart';
 import '../models/game.dart';
 import '../models/product.dart';
+import '../models/store_event.dart';
 
 // Sample data used by the screens until Firebase is connected.
 // Collection names are made up.
@@ -181,4 +182,116 @@ void saveProduct(Product product) {
 /// Removes the product with [id]. In memory only.
 void deleteProduct(String id) {
   sampleProducts.removeWhere((p) => p.id == id);
+}
+
+// ---------- Events ----------
+
+// Release events are not listed here: they come from product release dates.
+final List<StoreEvent> sampleEvents = [
+  StoreEvent(
+    id: "e1",
+    title: "Commander Night",
+    type: "Tournament",
+    gameId: "mtg",
+    start: DateTime(2026, 11, 2, 19, 0),
+    end: DateTime(2026, 11, 2, 23, 0),
+  ),
+  StoreEvent(
+    id: "e2",
+    title: "Distributor delivery",
+    type: "Other",
+    start: DateTime(2026, 11, 2, 10, 0),
+    end: DateTime(2026, 11, 2, 11, 0),
+    notes: "Check the order against the invoice.",
+  ),
+  StoreEvent(
+    id: "e3",
+    title: "Pokémon League",
+    type: "Tournament",
+    gameId: "pkm",
+    start: DateTime(2026, 11, 4, 17, 30),
+    end: DateTime(2026, 11, 4, 20, 0),
+    repeatsWeekly: true,
+  ),
+  StoreEvent(
+    id: "e4",
+    title: "Friday Night Magic",
+    type: "Tournament",
+    gameId: "mtg",
+    start: DateTime(2026, 11, 6, 18, 0),
+    end: DateTime(2026, 11, 6, 22, 0),
+    repeatsWeekly: true,
+    notes: "8 players max. 1 booster per player.",
+  ),
+  StoreEvent(
+    id: "e5",
+    title: "One Piece Store Tournament",
+    type: "Tournament",
+    gameId: "op",
+    start: DateTime(2026, 11, 21, 10, 0),
+    end: DateTime(2026, 11, 21, 14, 0),
+  ),
+  StoreEvent(
+    id: "e6",
+    title: "Lorcana Casual Day",
+    type: "Tournament",
+    gameId: "lor",
+    start: DateTime(2026, 11, 26, 18, 0),
+    end: DateTime(2026, 11, 26, 21, 0),
+  ),
+  StoreEvent(
+    id: "e7",
+    title: "Crown of Embers Prerelease",
+    type: "Tournament",
+    gameId: "mtg",
+    start: DateTime(2026, 11, 28, 10, 0),
+    end: DateTime(2026, 11, 28, 20, 0),
+    notes: "6 boosters per player (Prerelease Pack).",
+  ),
+  StoreEvent(
+    id: "e8",
+    title: "Inventory count",
+    type: "Other",
+    start: DateTime(2026, 11, 30),
+    allDay: true,
+  ),
+  StoreEvent(
+    id: "e9",
+    title: "Christmas Tournament",
+    type: "Tournament",
+    gameId: "mtg",
+    start: DateTime(2026, 12, 19, 16, 0),
+    end: DateTime(2026, 12, 19, 21, 0),
+  ),
+];
+
+/// All-day release events built from products that have a release date.
+List<StoreEvent> productReleaseEvents() => [
+  for (final product in sampleProducts)
+    if (product.releaseDate != null)
+      StoreEvent(
+        id: "release-${product.id}",
+        title: product.name,
+        type: "Release",
+        gameId: product.gameId,
+        start: product.releaseDate!,
+        allDay: true,
+        productId: product.id,
+      ),
+];
+
+/// Events on [day]: stored events (including weekly repeats) and product
+/// releases. All-day events first, then by start time.
+List<StoreEvent> eventsForDay(DateTime day) {
+  final events = [
+    for (final event in sampleEvents)
+      if (event.occursOn(day)) event.onDay(day),
+    for (final event in productReleaseEvents())
+      if (event.occursOn(day)) event,
+  ];
+  events.sort((a, b) {
+    if (a.allDay != b.allDay) return a.allDay ? -1 : 1;
+    return a.start.compareTo(b.start);
+  });
+  return events;
 }

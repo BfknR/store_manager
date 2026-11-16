@@ -18,6 +18,18 @@ class AppStyles {
     fontWeight: FontWeight.bold,
   );
 
+  /// Event colour by type: Tournament purple, Release orange, Other grey.
+  static Color eventColor(String type) {
+    switch (type) {
+      case "Tournament":
+        return primary;
+      case "Release":
+        return Colors.orange.shade800;
+      default:
+        return Colors.blueGrey;
+    }
+  }
+
   static final Widget tinySeparator = SizedBox(height: 4, width: 4);
   static final Widget smallSeparator = SizedBox(height: 8, width: 8);
   static final Widget mediumSeparator = SizedBox(height: 16, width: 16);
