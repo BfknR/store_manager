@@ -130,5 +130,19 @@ Based on the class project (receipts_app).
 | ----------- | -------------------------------------------------------------------------------------------- |
 | Navigation  | `Navigator` (push/pop) for detail screens. Bottom bar handled by `HomeScreen` with `IndexedStack` |
 | State       | `setState`                                                                                   |
-| Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/repositories`, `lib/styles/app_styles.dart` |
+| Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (sample data), `lib/repositories`, `lib/styles/app_styles.dart` |
 | Styles      | Shared colours, text styles and separators in `AppStyles`                                    |
+
+## 6. Data model
+The first version only has what the screens need. Orders, deliveries, distributors and the tournament reserve will be added when the services are implemented.
+
+- **Category** means a game, and **collection** means a set or expansion within that game.
+- Data will be stored per store (`stores/{storeId}/...`) once Firebase is connected.
+
+| Model        | Fields                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `Game`       | id, name                                                                                                                       |
+| `Collection` | id, gameId, name, releaseDate?                                                                                                 |
+| `Product`    | id, name, gameId, collectionId?, type, imageUrl?, releaseDate?, distributorPrice, sellingPrice, stock, soldUnits               |
+
+Until Firebase is connected, the screens read sample data from `lib/data/sample_data.dart`.
