@@ -3,6 +3,8 @@ import 'package:table_calendar/table_calendar.dart';
 
 import '../data/sample_data.dart';
 import '../widgets/calendar_day_cell.dart';
+import '../widgets/day_view_sheet.dart';
+import '../utils/date_format.dart';
 
 /// A01 - CalendarScreen: month view of events and product releases.
 class CalendarScreen extends StatefulWidget {
@@ -13,20 +15,6 @@ class CalendarScreen extends StatefulWidget {
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
-  static const List<String> monthNames = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
   static const List<String> weekdayLetters = [
     "M",
     "T",
@@ -89,9 +77,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   focusedDay = day;
                   setState(() {});
                 },
-                // Step 11 (day view) is not built yet.
                 onDaySelected: (selectedDay, focused) =>
-                    showComingSoon("Day view"),
+                    DayViewSheet.show(context, selectedDay),
                 calendarBuilders: CalendarBuilders(
                   dowBuilder: (context, day) => Center(
                     child: Text(
