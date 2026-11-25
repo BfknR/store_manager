@@ -82,7 +82,7 @@ class _DayViewSheetState extends State<DayViewSheet> {
   }
 }
 
-/// One event in the day view: colour strip by type, game, title, time, type.
+/// One event in the day view: colour strip by type, category, title, time, type.
 class EventCard extends StatelessWidget {
   const EventCard({super.key, required this.event, required this.onTap});
 
@@ -99,7 +99,9 @@ class EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final color = AppStyles.eventColor(event.type);
-    final game = event.gameId == null ? null : gameById(event.gameId!);
+    final category = event.categoryId == null
+        ? null
+        : categoryById(event.categoryId!);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -115,9 +117,9 @@ class EventCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (game != null)
+                      if (category != null)
                         Text(
-                          game.name,
+                          category.name,
                           style: TextStyle(
                             color: colors.primary,
                             fontWeight: FontWeight.bold,

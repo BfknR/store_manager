@@ -37,12 +37,17 @@ Even though the app is custom-made it must be open for new potential clients.
 | A05  | StatsScreen          | A dashboard with several graphs showing information on events and products performance customizable.                                                                           |
 | A06  | CollectionScreen     | Products of one collection. Opened from a collection card on A02.                                                                                                              |
 | A07  | EventEditingScreen   | Create or edit an event (tournament, release or other). Opened from A01.                                                                                                       |
+| A08  | OrdersScreen         | Every order to a distributor with its status. Opened from the A02 header.                                                                                                      |
+| A09  | OrderDetailsScreen   | One order: ordered, received and pending units per product, and its deliveries.                                                                                                |
+| A10  | OrderEditingScreen   | Create or edit an order.                                                                                                                                                       |
+| A11  | DeliveryEditingScreen| Record what arrived from an order, or edit a delivery. Updates stock.                                                                                                          |
+| A12  | DistributorsScreen   | The distributors the store orders from, with a form dialog to add or edit one. Opened from A08.                                                                               |
 
 ---
 ### A00 - Main Scaffold
 The three main screens (A01, A02, A05) share the BottomNavigationBar. It has 3 options, shows icons only without labels, and has Calendar in the middle as the screen the app opens on. Pressing back on another tab returns to Calendar.
 
-Secondary screens (A03, A04, A06, A07) open with `Navigator.push` over the whole app, so the bottom bar is hidden while they're open. The sketches show the bar on those screens too, but we decided to keep navigation simple.
+Secondary screens (A03, A04, A06–A12) open with `Navigator.push` over the whole app, so the bottom bar is hidden while they're open. The sketches show the bar on those screens too, but we decided to keep navigation simple.
 
 | Tab       | Screen |
 | --------- | ------ |
@@ -72,7 +77,7 @@ Secondary screens (A03, A04, A06, A07) open with `Navigator.push` over the whole
   - The week starts on Monday, and today is highlighted.
   - Each day cell shows up to 2 small coloured event bars with a shortened title, plus "+N" when there are more.
 - **Day view:** tapping a day opens a bottom sheet covering about 85 % of the screen. It shows the weekday, the date, and one card per event (title, time, type). Swiping it down or tapping outside returns to the month.
-- **Event pop-up:** tapping an event card opens a dialog showing the game, title, type label, weekday and date, time, "Repeats weekly" and notes.
+- **Event pop-up:** tapping an event card opens a dialog showing the category, title, type label, weekday and date, time, "Repeats weekly", players, reserved products and notes.
   - Normal events have **Delete**, **Close** and **Edit** (opens A07). Delete asks for confirmation; for a weekly event it removes every week.
   - Release events (generated from a product) have **Close** and **View product** (opens A03) instead, with a note that the date is changed by editing the product.
   - The day view and the month refresh after the pop-up closes.
@@ -85,9 +90,10 @@ Secondary screens (A03, A04, A06, A07) open with `Navigator.push` over the whole
 **Purpose:** Create or edit an event. It's a form like A04:
 - Title\*
 - Type\* (Tournament / Release / Other)
-- Game (optional)
+- Category (optional)
 - Date\*, all-day switch, start and end time
 - Repeats weekly
+- **Tournament** section, only for tournaments: Players, and the products the tournament uses with the units per player
 - Notes
 
 It uses the same pinned Save button, discard confirmation and delete menu as A04.
@@ -98,6 +104,11 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 - With "Repeats weekly" on, a line under the switch says which weekday it repeats on ("Every Friday from this date").
 - Editing a weekly event from any of its days edits the whole series, starting from its original first date.
 - Deleting a weekly event removes every week; the confirmation says so.
+- **Tournament reserve:**
+  - "Add product" opens a product picker with a search box.
+  - Each product row has a units-per-player stepper (at least 1) and shows the units per tournament day (players × units).
+  - Players are required once a product is added.
+  - These units are kept out of the available stock (see §6 Rules).
 
 ---
 
@@ -112,11 +123,12 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | AddButton    | Gives the option to add an event or a product.                                                                                 |
 | ShowAll      | A toggle that changes between viewing all products or viewing them grouped by collection. Default: grouped by collection.     |
-| Scroll Chips | A horizontal list of chips with all the categories on the inventory. Pressing them changes the active category we are viewing. The first chip is "All games". |
+| Scroll Chips | A horizontal list of chips with all the categories on the inventory. Pressing them changes the active category we are viewing. The first chip is "All". |
+| Orders       | A delivery-truck button in the header opens OrdersScreen(A08). |
 | Cards        | 2-column grid of cards. A product card opens ProductDetailsScreen(A03). A collection card opens CollectionScreen(A06). |
 
 **Layout notes:**
-- No app bar, like A01 and A05. The header shows the number of products (for the selected game) in small text above "INVENTORY", with the show-all toggle on the right.
+- No app bar, like A01 and A05. The header shows the number of products (for the selected category) in small text above "INVENTORY", with the Orders button and the show-all toggle on the right.
 - Cards show the picture, the name, and a short line underneath: stock for products (red when it's 0), the number of products for collections.
 - Until real images exist, cards show a placeholder icon chosen by product type.
 - In grouped mode, products without a collection (e.g. accessories) show as normal product cards after the collection cards.
@@ -146,12 +158,11 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 
 **Layout notes:**
 - A full-width image at the top (300 px tall), with a placeholder until real images exist. There is no app bar: a round back button floats over the top-left corner of the image.
-- The game name is shown in small coloured text above the full product name.
+- The category name is shown in small coloured text above the full product name.
 - The fields are shown in three groups:
-  - Stock (red when it's 0) and Sales.
+  - Stock (red when it's 0), **Reserved until** the end of the reserve window, **Available** (stock − reserved, red when 0 or less), **On order** (pending units across every order) and **Sales** (counted from the sales).
   - Selling price and Distributor price.
   - Release date, Collection and Type.
-- Units reserved for tournaments will be added when the tournament reserve is implemented (services phase).
 - The edit button is a round floating button with a pencil, at the bottom right.
 
 ---
@@ -166,11 +177,11 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 - **App bar** with a ✕ close button and the title "Edit product" or "New product". When editing, a ⋮ menu has **Delete product**.
 - **Image box** (160 px) with the product-type placeholder. Adding an image is disabled until Firebase Storage exists.
 - **Product:**
-  - Game\* (dropdown).
-  - Collection (dropdown with only that game's collections, plus "None"). It resets when the game changes.
+  - Category\* (dropdown).
+  - Collection (dropdown with only that category's collections, plus "None"). It resets when the category changes.
   - Type\* (dropdown).
   - Name\*.
-- **Stock:** Stock and Sales use a − / number / + stepper, and you can also type the number. When editing, a "was X" line appears under a changed value.
+- **Stock:** Stock uses a − / number / + stepper, and you can also type the number. When editing, a "was X" line appears under a changed value.
 - **Prices:**
   - Selling price\* and Distributor price, in €. Both comma and dot work as the decimal separator.
   - A live **Margin** line below them: selling − distributor, in € and %.
@@ -187,7 +198,7 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 
 **Opening it:**
 - The A03 edit button opens it with the product filled in.
-- The A02 **+** opens it blank, with the game already set if a game chip is selected.
+- The A02 **+** opens it blank, with the category already set if a category chip is selected.
 
 Until Firebase is connected, saves and deletes stay in memory and are lost when the app restarts.
 
@@ -208,7 +219,7 @@ Until Firebase is connected, saves and deletes stay in memory and are lost when 
      - **Best day:** the date with the most revenue in the period, with its revenue. It says "Today" when that's today.
   2. **Revenue chart:** a line of revenue for this period (per day for Week and Month, per month for Year). A grey dashed line shows the previous period on the same axis to compare. The current line stops at today.
   3. **Top products:** the 5 products with the most units sold in the period, as horizontal bars.
-  4. **Revenue by game:** a pie chart with a legend.
+  4. **Revenue by category:** a pie chart with a legend.
 - **Calculations:**
   - Revenue = units × selling price.
   - Profit = units × (selling price − distributor price).
@@ -218,7 +229,49 @@ Until Firebase is connected, saves and deletes stay in memory and are lost when 
 **Sample data:** until SumUp is connected (Phase 6), sales come from a generated list in `sample_data.dart`.
 - It covers every day from Jan 1, 2025 to today, with more sales on Fridays and weekends.
 - A product is only sold from its release date.
-- The sample sales don't match each product's `soldUnits`. Both will come from the same source once sales are real.
+- A03 counts sold units from these sales.
+
+---
+
+### A08 - OrdersScreen
+**Purpose:** Keep track of what was ordered to each distributor and what is still missing.
+
+| Element       | Action                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------- |
+| Order cards   | Newest first. Each shows the distributor, order and expected dates, a status label (Pending grey, Partial orange, Complete green), a progress bar and "X of Y units received · Z pending". Tapping one opens A09. |
+| Distributors  | A truck button in the app bar opens A12.                                               |
+| AddButton     | Opens A10 blank. With no distributors yet, a message offers to add one first.          |
+
+No filter for now; a filter by active orders may come later.
+
+### A09 - OrderDetailsScreen
+**Purpose:** The register of one order.
+- Distributor, status, order date, expected date, total cost and notes.
+- **Products:** one card per product with its cost each and **Ordered / Received / Pending**. Pending is red while units are missing.
+- **Deliveries:** date, units and notes of each delivery, oldest first. Tapping one opens it in A11.
+- The edit button (app bar) opens A10. **Record delivery** (floating button) opens A11 blank; it's hidden once the order is complete.
+
+### A10 - OrderEditingScreen
+**Purpose:** Create or edit an order. Same pattern as A04 (pinned Save, discard confirmation, delete menu).
+- Distributor\* (preselected when there's only one), Order date\* (today by default), Expected date (can be cleared).
+- **Products:** "Add product" opens the product picker. Each product has its cost each (starts at the product's distributor price, comma or dot) and an ordered-units stepper (at least 1). The order total is shown below.
+- At least one product is required.
+- A product that already has received units can't be removed.
+- An order with deliveries can't be deleted: its deliveries are deleted first, so stock stays right.
+
+### A11 - DeliveryEditingScreen
+**Purpose:** Record what arrived from an order.
+- Date\* (today by default) and notes (e.g. what was missing from the invoice).
+- One stepper per product of the order. A new delivery starts with every pending unit, since full deliveries are the usual case; lower the ones that didn't arrive. Each row says how many will still be pending.
+- Save shows the total units and needs at least one.
+- **Saving** adds the units to stock and sets each received product's distributor price to this order's cost. Editing a delivery moves only the difference.
+- **Deleting** a delivery takes its units back out of stock.
+
+### A12 - DistributorsScreen
+**Purpose:** Manage the distributors.
+- A list sorted by name, with email and phone, and the number of orders.
+- Tapping one, or the +, opens a dialog with Name\*, Email, Phone and Notes.
+- **Delete** is only offered for a distributor with no orders.
 
 ---
 
@@ -236,22 +289,49 @@ Based on the class project (receipts_app).
 | ----------- | -------------------------------------------------------------------------------------------- |
 | Navigation  | `Navigator` (push/pop) for detail screens. Bottom bar handled by `HomeScreen` with `IndexedStack` |
 | State       | `setState`                                                                                   |
-| Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (sample data), `lib/repositories`, `lib/styles/app_styles.dart` |
+| Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (sample data), `lib/utils` (formatting and stock calculations), `lib/repositories`, `lib/styles/app_styles.dart` |
+| Tests       | `test/stock_calculations_test.dart` covers order status and the tournament reserve. The calculations take the lists as parameters, so they work the same with Firebase. |
 | Styles      | Shared colours, text styles and separators in `AppStyles`                                    |
 | Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts                      |
 
 ## 6. Data model
-The first version only has what the screens need. Orders, deliveries, distributors and the tournament reserve will be added when the services are implemented.
+- **Category** groups products: each game is a category, and so is **Accessories** (sleeves, playmats…). A **collection** is a set or expansion within a category.
+- Data is stored per store, under `stores/{storeId}/`, once Firebase is connected.
 
-- **Category** means a game, and **collection** means a set or expansion within that game.
-- Data will be stored per store (`stores/{storeId}/...`) once Firebase is connected.
+### Models
 
 | Model        | Fields                                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `Game`       | id, name                                                                                                                       |
-| `Collection` | id, gameId, name, releaseDate?                                                                                                 |
-| `Product`    | id, name, gameId, collectionId?, type, imageUrl?, releaseDate?, distributorPrice, sellingPrice, stock, soldUnits               |
-| `StoreEvent` | id, title, type, gameId?, start, end?, allDay, repeatsWeekly, notes?, productId? (set on automatic release events) |
-| `Sale`       | id, productId, date, units, unitPrice, unitCost (prices at the time of the sale)                                               |
+| `ProductCategory` | id, name. Called `ProductCategory` in code because Flutter already has a `Category` class.                            |
+| `Collection` | id, categoryId, name, releaseDate?                                                                                             |
+| `Product`    | id, name, categoryId, collectionId?, type, imageUrl?, releaseDate?, distributorPrice, sellingPrice, stock                      |
+| `StoreEvent` | id, title, type, categoryId?, start, end?, allDay, repeatsWeekly, notes?, productId? (set on automatic release events), players?, reserve (list of `ReserveLine`) |
+| `ReserveLine` (inside StoreEvent) | productId, unitsPerPlayer                                                                         |
+| `Sale`       | id, productId, date, units, unitPrice, unitCost (prices at the time of the sale), sumupId? (set when read from SumUp)          |
+| `Distributor`| id, name, email?, phone?, notes?                                                                                               |
+| `Order`      | id, distributorId, orderDate, expectedDate?, notes?, lines (list of `OrderLine`)                                               |
+| `OrderLine` (inside Order) | productId, orderedUnits, unitCost (what this distributor charges)                                                |
+| `Delivery`   | id, orderId, date, notes?, lines (list of `DeliveryLine`). An order can have several deliveries.                              |
+| `DeliveryLine` (inside Delivery) | productId, receivedUnits                                                                                   |
 
-Until Firebase is connected, the screens read sample data from `lib/data/sample_data.dart`.
+Firestore collections under `stores/{storeId}/`: `categories`, `collections`, `products`, `events`, `sales`, `distributors`, `orders`, `deliveries`. Lines are stored inside their order, delivery or event, not as separate collections.
+
+### Rules
+- **Stock** is a stored number on the product.
+  - A delivery adds its received units.
+  - Sales take units away. They will mainly come from SumUp (F04).
+  - It can still be corrected by hand in A04.
+- **Sold units** are no longer stored: they are the sum of the product's sales.
+- **Distributor price** on the product is the latest cost. The real cost of each order is on its order line, so the same product can come from different distributors at different prices. A product has no default distributor. When a delivery is saved, the received products take that order's cost as their distributor price.
+- **Orders:**
+  - **Received** = sum of the delivery lines for that product in that order.
+  - **Pending** = ordered − received, never below 0 (if they send extra). This is the register of what the distributor didn't send.
+  - **Status** is calculated, not stored: *Pending* (nothing received), *Partial* (some received) or *Complete* (everything received).
+  - There is no "close order" action for now. A filter by active orders may be added later.
+- **Tournament reserve:**
+  - A tournament sets its expected players and, for each product it uses, the units per player. For example, FNM with 8 players and 1 booster each reserves 8 boosters.
+  - **Reserved** units of a product = players × units per player, for every tournament that uses it, from today until the next collection of the product's category is released (that day not included). Each week of a weekly tournament counts once.
+  - If that category has no upcoming collection date, the reserve covers the next 4 weeks.
+  - **Available** = stock − reserved. It can go below 0, which means more units are needed. A03 shows both.
+
+Until Firebase is connected, the screens read sample data from `lib/data/sample_data.dart`, and every change stays in memory.

@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../models/collection.dart';
 import '../models/product.dart';
-import '../widgets/game_chips.dart';
+import '../widgets/category_chips.dart';
 import '../widgets/inventory_card.dart';
 import '../widgets/product_grid.dart';
 import 'collection_screen.dart';
+import 'orders_screen.dart';
 import 'product_details_screen.dart';
 import 'product_editing_screen.dart';
 
-/// A02 - InventoryScreen: products by game, grouped by collection or all.
+/// A02 - InventoryScreen: products by category, grouped by collection or all.
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
 
@@ -19,18 +20,22 @@ class InventoryScreen extends StatefulWidget {
 }
 
 class _InventoryScreenState extends State<InventoryScreen> {
-  /// null means "All games".
-  String? selectedGameId;
+  /// null means "All".
+  String? selectedCategoryId;
 
   /// false = grouped by collection (default), true = every product.
   bool showAll = false;
 
   List<Product> get filteredProducts => sampleProducts
-      .where((p) => selectedGameId == null || p.gameId == selectedGameId)
+      .where(
+        (p) => selectedCategoryId == null || p.categoryId == selectedCategoryId,
+      )
       .toList();
 
   List<Collection> get filteredCollections => sampleCollections
-      .where((c) => selectedGameId == null || c.gameId == selectedGameId)
+      .where(
+        (c) => selectedCategoryId == null || c.categoryId == selectedCategoryId,
+      )
       .toList();
 
   // Each "open" waits for the screen to close and then rebuilds,
@@ -56,12 +61,21 @@ class _InventoryScreenState extends State<InventoryScreen> {
     if (mounted) setState(() {});
   }
 
+  Future<void> openOrders() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => OrdersScreen()),
+    );
+    // Deliveries change stock.
+    if (mounted) setState(() {});
+  }
+
   Future<void> openNewProduct() async {
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) =>
-            ProductEditingScreen(initialGameId: selectedGameId),
+            ProductEditingScreen(initialCategoryId: selectedCategoryId),
       ),
     );
     if (mounted) setState(() {});
@@ -75,11 +89,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
         child: Column(
           children: [
             buildHeader(),
-            GameChips(
-              games: sampleGames,
-              selectedGameId: selectedGameId,
-              onSelected: (gameId) {
-                selectedGameId = gameId;
+            CategoryChips(
+              categories: sampleCategories,
+              selectedCategoryId: selectedCategoryId,
+              onSelected: (categoryId) {
+                selectedCategoryId = categoryId;
                 setState(() {});
               },
             ),
@@ -88,6 +102,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        // Both tabs stay alive in the IndexedStack, so their buttons
+        // can't share the default hero tag.
+        heroTag: null,
         tooltip: "Add",
         onPressed: openNewProduct,
         child: Icon(Icons.add),
@@ -124,6 +141,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: "Orders",
+            icon: Icon(Icons.local_shipping_outlined),
+            onPressed: openOrders,
           ),
           IconButton.outlined(
             tooltip: showAll ? "Group by collection" : "Show all products",

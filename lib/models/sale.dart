@@ -12,6 +12,9 @@ class Sale {
   /// Distributor price of one unit.
   final double unitCost;
 
+  /// Id of the SumUp transaction, once sales are read from SumUp.
+  final String? sumupId;
+
   Sale({
     required this.id,
     required this.productId,
@@ -19,6 +22,7 @@ class Sale {
     required this.units,
     required this.unitPrice,
     required this.unitCost,
+    this.sumupId,
   });
 
   double get revenue => units * unitPrice;
@@ -31,6 +35,7 @@ class Sale {
     units: json["units"],
     unitPrice: (json["unitPrice"] as num).toDouble(),
     unitCost: (json["unitCost"] as num).toDouble(),
+    sumupId: json["sumupId"],
   );
 
   Map<String, dynamic> toJson() => {
@@ -40,6 +45,7 @@ class Sale {
     "units": units,
     "unitPrice": unitPrice,
     "unitCost": unitCost,
+    "sumupId": sumupId,
   };
 
   @override

@@ -2,7 +2,7 @@
 class Product {
   final String id;
   final String name;
-  final String gameId;
+  final String categoryId;
   final String? collectionId;
 
   /// Booster, Display, Deck, Bundle, Accessory…
@@ -12,14 +12,14 @@ class Product {
   final double distributorPrice;
   final double sellingPrice;
 
-  /// Units physically in the store.
+  /// Units physically in the store. Deliveries add to it, sales take
+  /// from it, and it can be corrected by hand in A04.
   final int stock;
-  final int soldUnits;
 
   Product({
     required this.id,
     required this.name,
-    required this.gameId,
+    required this.categoryId,
     this.collectionId,
     required this.type,
     this.imageUrl,
@@ -27,13 +27,26 @@ class Product {
     required this.distributorPrice,
     required this.sellingPrice,
     required this.stock,
-    required this.soldUnits,
   });
+
+  /// A copy with a new stock and, optionally, a new distributor price.
+  Product withStock(int newStock, {double? newDistributorPrice}) => Product(
+    id: id,
+    name: name,
+    categoryId: categoryId,
+    collectionId: collectionId,
+    type: type,
+    imageUrl: imageUrl,
+    releaseDate: releaseDate,
+    distributorPrice: newDistributorPrice ?? distributorPrice,
+    sellingPrice: sellingPrice,
+    stock: newStock,
+  );
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
     id: json["id"],
     name: json["name"],
-    gameId: json["gameId"],
+    categoryId: json["categoryId"],
     collectionId: json["collectionId"],
     type: json["type"],
     imageUrl: json["imageUrl"],
@@ -43,13 +56,12 @@ class Product {
     distributorPrice: (json["distributorPrice"] as num).toDouble(),
     sellingPrice: (json["sellingPrice"] as num).toDouble(),
     stock: json["stock"],
-    soldUnits: json["soldUnits"],
   );
 
   Map<String, dynamic> toJson() => {
     "id": id,
     "name": name,
-    "gameId": gameId,
+    "categoryId": categoryId,
     "collectionId": collectionId,
     "type": type,
     "imageUrl": imageUrl,
@@ -57,7 +69,6 @@ class Product {
     "distributorPrice": distributorPrice,
     "sellingPrice": sellingPrice,
     "stock": stock,
-    "soldUnits": soldUnits,
   };
 
   @override

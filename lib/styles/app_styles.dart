@@ -30,7 +30,19 @@ class AppStyles {
     }
   }
 
-  /// Colours for chart series (one per game in the pie chart).
+  /// Order status colour: Pending grey, Partial orange, Complete green.
+  static Color orderStatusColor(String status) {
+    switch (status) {
+      case "Complete":
+        return Colors.green.shade700;
+      case "Partial":
+        return Colors.orange.shade800;
+      default:
+        return Colors.blueGrey;
+    }
+  }
+
+  /// Colours for chart series (one per category in the pie chart).
   static final List<Color> chartColors = [
     Colors.deepPurple,
     Colors.orange.shade700,

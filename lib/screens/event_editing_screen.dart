@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/sample_data.dart';
 import '../models/store_event.dart';
 import '../styles/app_styles.dart';
 import '../utils/date_format.dart';
+import '../widgets/number_stepper.dart';
+import '../widgets/product_picker.dart';
 
 /// A07 - EventEditingScreen: create an event (no [event]) or edit one.
 /// Same pattern as A04: pinned Save, discard confirmation, delete menu.
@@ -28,7 +31,7 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
   bool get isNew => original == null;
 
   late String? type = original?.type;
-  late String? gameId = original?.gameId;
+  late String? categoryId = original?.categoryId;
   late DateTime date = original?.start ?? widget.initialDate ?? DateTime.now();
   late bool allDay = original?.allDay ?? false;
   late TimeOfDay startTime = original == null
@@ -41,6 +44,15 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
 
   late final titleController = TextEditingController(text: original?.title);
   late final notesController = TextEditingController(text: original?.notes);
+  late final playersController = TextEditingController(
+    text: original?.players?.toString(),
+  );
+
+  /// Products the tournament uses (only saved for tournaments).
+  late List<ReserveLine> reserve = [...?original?.reserve];
+
+  bool get isTournament => type == "Tournament";
+  int get players => int.tryParse(playersController.text) ?? 0;
 
   /// Form values when the screen opened, to know if anything changed.
   late final Map<String, Object?> initialValues;
@@ -55,19 +67,24 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
   void dispose() {
     titleController.dispose();
     notesController.dispose();
+    playersController.dispose();
     super.dispose();
   }
 
   Map<String, Object?> currentValues() => {
     "title": titleController.text.trim(),
     "type": type,
-    "gameId": gameId,
+    "categoryId": categoryId,
     "date": DateTime(date.year, date.month, date.day),
     "allDay": allDay,
     "start": allDay ? null : startTime,
     "end": allDay ? null : endTime,
     "repeatsWeekly": repeatsWeekly,
     "notes": notesController.text.trim(),
+    "players": isTournament ? playersController.text.trim() : null,
+    "reserve": isTournament
+        ? reserve.map((l) => "${l.productId}:${l.unitsPerPlayer}").join(",")
+        : null,
   };
 
   bool get isDirty => !mapEquals(currentValues(), initialValues);
@@ -92,12 +109,14 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
       id: original?.id ?? "e${DateTime.now().millisecondsSinceEpoch}",
       title: titleController.text.trim(),
       type: type!,
-      gameId: gameId,
+      categoryId: categoryId,
       start: allDay ? DateTime(date.year, date.month, date.day) : at(startTime),
       end: allDay ? null : at(endTime),
       allDay: allDay,
       repeatsWeekly: repeatsWeekly,
       notes: notes.isEmpty ? null : notes,
+      players: isTournament && players > 0 ? players : null,
+      reserve: isTournament ? reserve : [],
     );
     saveEvent(event);
     ScaffoldMessenger.of(context)
@@ -232,6 +251,10 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
                     ...buildEventFields(),
                     sectionTitle("When"),
                     ...buildWhenFields(),
+                    if (isTournament) ...[
+                      sectionTitle("Tournament"),
+                      ...buildTournamentFields(),
+                    ],
                     sectionTitle("Notes"),
                     TextFormField(
                       controller: notesController,
@@ -314,15 +337,15 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
       ),
       AppStyles.mediumSeparator,
       DropdownButtonFormField<String?>(
-        initialValue: gameId,
-        decoration: InputDecoration(labelText: "Game"),
+        initialValue: categoryId,
+        decoration: InputDecoration(labelText: "ProductCategory"),
         items: [
           DropdownMenuItem(value: null, child: Text("None")),
-          for (final game in sampleGames)
-            DropdownMenuItem(value: game.id, child: Text(game.name)),
+          for (final category in sampleCategories)
+            DropdownMenuItem(value: category.id, child: Text(category.name)),
         ],
         onChanged: (value) {
-          gameId = value;
+          categoryId = value;
           setState(() {});
         },
       ),
@@ -382,6 +405,100 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
         },
       ),
     ];
+  }
+
+  Future<void> addReserveProduct() async {
+    final product = await ProductPicker.show(
+      context,
+      excludeIds: {for (final line in reserve) line.productId},
+    );
+    if (product == null) return;
+    reserve = [
+      ...reserve,
+      ReserveLine(productId: product.id, unitsPerPlayer: 1),
+    ];
+    setState(() {});
+  }
+
+  /// Players and the products kept for this tournament.
+  List<Widget> buildTournamentFields() {
+    final colors = Theme.of(context).colorScheme;
+    return [
+      TextFormField(
+        controller: playersController,
+        decoration: InputDecoration(
+          labelText: "Players",
+          hintText: "Expected players",
+        ),
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        validator: (value) => reserve.isNotEmpty && players == 0
+            ? "Needed to reserve products"
+            : null,
+        onChanged: (_) => setState(() {}),
+      ),
+      AppStyles.smallSeparator,
+      Text(
+        "Products kept out of the available stock for each tournament day.",
+        style: TextStyle(color: colors.onSurfaceVariant),
+      ),
+      for (var i = 0; i < reserve.length; i++) reserveRow(i),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          icon: Icon(Icons.add),
+          label: Text("Add product"),
+          onPressed: addReserveProduct,
+        ),
+      ),
+    ];
+  }
+
+  Widget reserveRow(int index) {
+    final line = reserve[index];
+    final product = productById(line.productId);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(product?.name ?? "Deleted product"),
+                Text(
+                  "per player · ${players * line.unitsPerPlayer} per day",
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          NumberStepper(
+            value: line.unitsPerPlayer,
+            min: 1,
+            onChanged: (value) {
+              reserve = [...reserve];
+              reserve[index] = ReserveLine(
+                productId: line.productId,
+                unitsPerPlayer: value,
+              );
+              setState(() {});
+            },
+          ),
+          IconButton(
+            tooltip: "Remove",
+            icon: Icon(Icons.close),
+            onPressed: () {
+              reserve = [...reserve]..removeAt(index);
+              setState(() {});
+            },
+          ),
+        ],
+      ),
+    );
   }
 
   Widget pickerField({

@@ -250,11 +250,11 @@ class TopProductRow extends StatelessWidget {
   }
 }
 
-/// Pie chart of revenue by game, with a legend beside it.
+/// Pie chart of revenue by category, with a legend beside it.
 class RevenuePieChart extends StatelessWidget {
   const RevenuePieChart({super.key, required this.revenueByName});
 
-  /// Game name → revenue, sorted from biggest to smallest.
+  /// ProductCategory name → revenue, sorted from biggest to smallest.
   final Map<String, double> revenueByName;
 
   @override

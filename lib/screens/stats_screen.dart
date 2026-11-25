@@ -101,7 +101,7 @@ class _StatsScreenState extends State<StatsScreen> {
             AppStyles.smallSeparator,
             buildTopProductsCard(sales),
             AppStyles.smallSeparator,
-            buildGamesCard(sales),
+            buildCategoriesCard(sales),
           ],
         ),
       ),
@@ -271,19 +271,21 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget buildGamesCard(List<Sale> sales) {
-    final revenueByGame = <String, double>{};
+  Widget buildCategoriesCard(List<Sale> sales) {
+    final revenueByCategory = <String, double>{};
     for (final sale in sales) {
-      final gameId = productById(sale.productId)?.gameId;
-      final name = gameId == null ? "Other" : gameById(gameId)?.name ?? "Other";
-      revenueByGame[name] = (revenueByGame[name] ?? 0) + sale.revenue;
+      final categoryId = productById(sale.productId)?.categoryId;
+      final name = categoryId == null
+          ? "Other"
+          : categoryById(categoryId)?.name ?? "Other";
+      revenueByCategory[name] = (revenueByCategory[name] ?? 0) + sale.revenue;
     }
     final sorted = Map.fromEntries(
-      revenueByGame.entries.toList()
+      revenueByCategory.entries.toList()
         ..sort((a, b) => b.value.compareTo(a.value)),
     );
     return StatsCard(
-      title: "Revenue by game",
+      title: "Revenue by category",
       child: sorted.isEmpty
           ? Text("No sales yet")
           : RevenuePieChart(revenueByName: sorted),

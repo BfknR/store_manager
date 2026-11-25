@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../models/product.dart';
 import '../styles/app_styles.dart';
+import '../utils/number_format.dart';
 import '../widgets/image_placeholder.dart';
 import '../widgets/number_stepper.dart';
 
@@ -12,12 +13,12 @@ import '../widgets/number_stepper.dart';
 /// Closes with the saved [Product], or with [ProductEditingScreen.deleted]
 /// when the product was deleted.
 class ProductEditingScreen extends StatefulWidget {
-  const ProductEditingScreen({super.key, this.product, this.initialGameId});
+  const ProductEditingScreen({super.key, this.product, this.initialCategoryId});
 
   final Product? product;
 
-  /// Pre-selected game when creating a product.
-  final String? initialGameId;
+  /// Pre-selected category when creating a product.
+  final String? initialCategoryId;
 
   static const String deleted = "deleted";
 
@@ -31,11 +32,10 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
   late final Product? original = widget.product;
   bool get isNew => original == null;
 
-  late String? gameId = original?.gameId ?? widget.initialGameId;
+  late String? categoryId = original?.categoryId ?? widget.initialCategoryId;
   late String? collectionId = original?.collectionId;
   late String? type = original?.type;
   late int stock = original?.stock ?? 0;
-  late int soldUnits = original?.soldUnits ?? 0;
   late DateTime? releaseDate = original?.releaseDate;
 
   late final nameController = TextEditingController(text: original?.name);
@@ -64,12 +64,11 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
   }
 
   Map<String, Object?> currentValues() => {
-    "gameId": gameId,
+    "categoryId": categoryId,
     "collectionId": collectionId,
     "type": type,
     "name": nameController.text.trim(),
     "stock": stock,
-    "soldUnits": soldUnits,
     "sellingPrice": parsePrice(sellingPriceController.text),
     "distributorPrice": parsePrice(distributorPriceController.text),
     "releaseDate": releaseDate,
@@ -78,9 +77,6 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
   bool get isDirty => !mapEquals(currentValues(), initialValues);
 
   /// Accepts "6,50" and "6.50". Returns null when empty or invalid.
-  double? parsePrice(String text) =>
-      double.tryParse(text.trim().replaceAll(",", "."));
-
   String? validatePrice(String? text, {required bool required}) {
     if (text == null || text.trim().isEmpty) {
       return required ? "Required" : null;
@@ -98,7 +94,7 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
     final product = Product(
       id: original?.id ?? "p${DateTime.now().millisecondsSinceEpoch}",
       name: nameController.text.trim(),
-      gameId: gameId!,
+      categoryId: categoryId!,
       collectionId: collectionId,
       type: type!,
       imageUrl: original?.imageUrl,
@@ -106,7 +102,6 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
       sellingPrice: parsePrice(sellingPriceController.text)!,
       distributorPrice: parsePrice(distributorPriceController.text) ?? 0,
       stock: stock,
-      soldUnits: soldUnits,
     );
     saveProduct(product);
     ScaffoldMessenger.of(context)
@@ -281,27 +276,27 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
 
   List<Widget> buildProductFields() {
     final collections = sampleCollections
-        .where((c) => c.gameId == gameId)
+        .where((c) => c.categoryId == categoryId)
         .toList();
     return [
       DropdownButtonFormField<String>(
-        initialValue: gameId,
-        decoration: InputDecoration(labelText: "Game *"),
+        initialValue: categoryId,
+        decoration: InputDecoration(labelText: "ProductCategory *"),
         items: [
-          for (final game in sampleGames)
-            DropdownMenuItem(value: game.id, child: Text(game.name)),
+          for (final category in sampleCategories)
+            DropdownMenuItem(value: category.id, child: Text(category.name)),
         ],
         validator: (value) => value == null ? "Required" : null,
         onChanged: (value) {
-          gameId = value;
+          categoryId = value;
           collectionId = null;
           setState(() {});
         },
       ),
       AppStyles.mediumSeparator,
       DropdownButtonFormField<String?>(
-        // Rebuilt when the game changes so the selection resets.
-        key: ValueKey(gameId),
+        // Rebuilt when the category changes so the selection resets.
+        key: ValueKey(categoryId),
         initialValue: collectionId,
         decoration: InputDecoration(labelText: "Collection"),
         items: [
@@ -312,7 +307,7 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
               child: Text(collection.name),
             ),
         ],
-        onChanged: gameId == null
+        onChanged: categoryId == null
             ? null
             : (value) {
                 collectionId = value;
@@ -353,16 +348,6 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
         originalValue: original?.stock,
         onChanged: (value) {
           stock = value;
-          setState(() {});
-        },
-      ),
-      AppStyles.smallSeparator,
-      stepperRow(
-        label: "Sales",
-        value: soldUnits,
-        originalValue: original?.soldUnits,
-        onChanged: (value) {
-          soldUnits = value;
           setState(() {});
         },
       ),

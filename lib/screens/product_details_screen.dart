@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../models/product.dart';
 import '../styles/app_styles.dart';
+import '../utils/date_format.dart';
+import '../utils/stock_calculations.dart';
 import '../widgets/image_placeholder.dart';
 import 'product_editing_screen.dart';
 
@@ -43,8 +45,18 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   Widget build(BuildContext context) {
     const imageHeight = ProductDetailsScreen.imageHeight;
     final colors = Theme.of(context).colorScheme;
-    final game = gameById(product.gameId);
+    final category = categoryById(product.categoryId);
     final collection = collectionById(product.collectionId);
+    final today = DateTime.now();
+    final reserved = reservedUnits(
+      product,
+      sampleEvents,
+      sampleCollections,
+      today,
+    );
+    final available = product.stock - reserved;
+    final reserveEnd = reserveWindowEnd(product, sampleCollections, today);
+    final onOrder = onOrderUnits(product.id, sampleOrders, sampleDeliveries);
 
     return Scaffold(
       body: ListView(
@@ -74,9 +86,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (game != null)
+                if (category != null)
                   Text(
-                    game.name,
+                    category.name,
                     style: TextStyle(
                       color: colors.primary,
                       fontWeight: FontWeight.bold,
@@ -90,7 +102,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   "${product.stock}",
                   valueColor: product.stock == 0 ? colors.error : null,
                 ),
-                detailRow("Sales", "${product.soldUnits}"),
+                detailRow(
+                  "Reserved until ${formatShortDate(reserveEnd)}",
+                  "$reserved",
+                ),
+                detailRow(
+                  "Available",
+                  "$available",
+                  valueColor: available <= 0 ? colors.error : null,
+                ),
+                detailRow("On order", "$onOrder"),
+                detailRow("Sales", "${soldUnitsOf(product.id)}"),
                 Divider(height: 32),
                 detailRow("Selling price", formatPrice(product.sellingPrice)),
                 detailRow(

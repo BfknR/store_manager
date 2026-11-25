@@ -91,15 +91,17 @@ class EventDetailsDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final color = AppStyles.eventColor(event.type);
-    final game = event.gameId == null ? null : gameById(event.gameId!);
+    final category = event.categoryId == null
+        ? null
+        : categoryById(event.categoryId!);
 
     return AlertDialog(
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (game != null)
+          if (category != null)
             Text(
-              game.name,
+              category.name,
               style: TextStyle(
                 fontSize: 14,
                 color: colors.primary,
@@ -136,6 +138,15 @@ class EventDetailsDialog extends StatelessWidget {
           ),
           infoRow(Icons.schedule, timeText),
           if (event.repeatsWeekly) infoRow(Icons.repeat, "Repeats weekly"),
+          if (event.players != null)
+            infoRow(Icons.groups, "${event.players} players"),
+          for (final line in event.reserve)
+            infoRow(
+              Icons.inventory_2_outlined,
+              "${line.unitsPerPlayer} × "
+              "${productById(line.productId)?.name ?? "Deleted product"}"
+              " per player",
+            ),
           if (event.notes != null) infoRow(Icons.notes, event.notes!),
           if (isRelease)
             infoRow(

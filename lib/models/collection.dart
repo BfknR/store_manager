@@ -1,20 +1,20 @@
-/// A set or expansion that belongs to a [Game].
+/// A set or expansion that belongs to a [ProductCategory].
 class Collection {
   final String id;
-  final String gameId;
+  final String categoryId;
   final String name;
   final DateTime? releaseDate;
 
   Collection({
     required this.id,
-    required this.gameId,
+    required this.categoryId,
     required this.name,
     this.releaseDate,
   });
 
   factory Collection.fromJson(Map<String, dynamic> json) => Collection(
     id: json["id"],
-    gameId: json["gameId"],
+    categoryId: json["categoryId"],
     name: json["name"],
     releaseDate: json["releaseDate"] == null
         ? null
@@ -23,7 +23,7 @@ class Collection {
 
   Map<String, dynamic> toJson() => {
     "id": id,
-    "gameId": gameId,
+    "categoryId": categoryId,
     "name": name,
     "releaseDate": releaseDate?.toIso8601String(),
   };

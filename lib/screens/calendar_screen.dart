@@ -146,6 +146,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        // Both tabs stay alive in the IndexedStack, so their buttons
+        // can't share the default hero tag.
+        heroTag: null,
         tooltip: "Add",
         onPressed: openAddMenu,
         child: Icon(Icons.add),

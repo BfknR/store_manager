@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// − / number / + control for whole numbers that can't go below 0.
+/// − / number / + control for whole numbers that can't go below [min].
 /// The number can also be typed.
 class NumberStepper extends StatefulWidget {
   const NumberStepper({
     super.key,
     required this.value,
     required this.onChanged,
+    this.min = 0,
   });
 
   final int value;
+  final int min;
   final Function(int) onChanged;
 
   @override
@@ -46,7 +48,7 @@ class _NumberStepperState extends State<NumberStepper> {
         IconButton.outlined(
           tooltip: "Decrease",
           icon: Icon(Icons.remove),
-          onPressed: widget.value > 0
+          onPressed: widget.value > widget.min
               ? () => widget.onChanged(widget.value - 1)
               : null,
         ),
@@ -62,7 +64,10 @@ class _NumberStepperState extends State<NumberStepper> {
               border: InputBorder.none,
             ),
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            onChanged: (text) => widget.onChanged(int.tryParse(text) ?? 0),
+            onChanged: (text) {
+              final typed = int.tryParse(text) ?? widget.min;
+              widget.onChanged(typed < widget.min ? widget.min : typed);
+            },
           ),
         ),
         IconButton.outlined(
