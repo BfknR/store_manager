@@ -70,39 +70,71 @@ class _InventoryScreenState extends State<InventoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Inventory")),
-      body: Column(
-        children: [
-          GameChips(
-            games: sampleGames,
-            selectedGameId: selectedGameId,
-            onSelected: (gameId) {
-              selectedGameId = gameId;
-              setState(() {});
-            },
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: IconButton.outlined(
-                tooltip: showAll ? "Group by collection" : "Show all products",
-                isSelected: showAll,
-                icon: Icon(Icons.grid_view),
-                onPressed: () {
-                  showAll = !showAll;
-                  setState(() {});
-                },
-              ),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            buildHeader(),
+            GameChips(
+              games: sampleGames,
+              selectedGameId: selectedGameId,
+              onSelected: (gameId) {
+                selectedGameId = gameId;
+                setState(() {});
+              },
             ),
-          ),
-          Expanded(child: showAll ? buildAllProducts() : buildGrouped()),
-        ],
+            Expanded(child: showAll ? buildAllProducts() : buildGrouped()),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: "Add",
         onPressed: openNewProduct,
         child: Icon(Icons.add),
+      ),
+    );
+  }
+
+  /// Product count in small text above "INVENTORY", like the calendar
+  /// header, with the show-all toggle where the calendar has its arrows.
+  Widget buildHeader() {
+    final count = filteredProducts.length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  count == 1 ? "1 product" : "$count products",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  "INVENTORY",
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton.outlined(
+            tooltip: showAll ? "Group by collection" : "Show all products",
+            isSelected: showAll,
+            icon: Icon(Icons.grid_view),
+            onPressed: () {
+              showAll = !showAll;
+              setState(() {});
+            },
+          ),
+        ],
       ),
     );
   }

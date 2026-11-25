@@ -116,7 +116,7 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 | Cards        | 2-column grid of cards. A product card opens ProductDetailsScreen(A03). A collection card opens CollectionScreen(A06). |
 
 **Layout notes:**
-- The screen keeps an app bar for now, even though the sketch has none.
+- No app bar, like A01 and A05. The header shows the number of products (for the selected game) in small text above "INVENTORY", with the show-all toggle on the right.
 - Cards show the picture, the name, and a short line underneath: stock for products (red when it's 0), the number of products for collections.
 - Until real images exist, cards show a placeholder icon chosen by product type.
 - In grouped mode, products without a collection (e.g. accessories) show as normal product cards after the collection cards.
