@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/sample_data.dart';
 import '../models/store_event.dart';
+import '../screens/event_editing_screen.dart';
 import '../screens/product_details_screen.dart';
 import '../styles/app_styles.dart';
 import '../utils/date_format.dart';
@@ -16,6 +17,7 @@ class EventDetailsDialog extends StatelessWidget {
   final StoreEvent event;
 
   static const String viewProduct = "viewProduct";
+  static const String edit = "edit";
 
   /// Shows the pop-up and, if asked, the product screen.
   /// Completes when everything is closed, so the caller can refresh.
@@ -24,15 +26,28 @@ class EventDetailsDialog extends StatelessWidget {
       context: context,
       builder: (context) => EventDetailsDialog(event: event),
     );
-    if (action != viewProduct || !context.mounted) return;
-    final product = sampleProducts.where((p) => p.id == event.productId);
-    if (product.isEmpty) return;
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ProductDetailsScreen(product: product.first),
-      ),
-    );
+    if (!context.mounted) return;
+    if (action == viewProduct) {
+      final product = sampleProducts.where((p) => p.id == event.productId);
+      if (product.isEmpty) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ProductDetailsScreen(product: product.first),
+        ),
+      );
+    } else if (action == edit) {
+      // Edit the stored event, not this day's copy, so a weekly event
+      // keeps its original start date.
+      final stored = storedEventById(event.id);
+      if (stored == null) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EventEditingScreen(event: stored),
+        ),
+      );
+    }
   }
 
   bool get isRelease => event.productId != null;
@@ -151,10 +166,7 @@ class EventDetailsDialog extends StatelessWidget {
                 child: Text("CLOSE"),
               ),
               FilledButton(
-                // A07 (event editing) is step 12.
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("Event editing coming soon")),
-                ),
+                onPressed: () => Navigator.pop(context, edit),
                 child: Text("EDIT"),
               ),
             ],

@@ -5,6 +5,8 @@ import '../data/sample_data.dart';
 import '../widgets/calendar_day_cell.dart';
 import '../widgets/day_view_sheet.dart';
 import '../utils/date_format.dart';
+import 'event_editing_screen.dart';
+import 'product_editing_screen.dart';
 
 /// A01 - CalendarScreen: month view of events and product releases.
 class CalendarScreen extends StatefulWidget {
@@ -46,10 +48,49 @@ class _CalendarScreenState extends State<CalendarScreen> {
     if (mounted) setState(() {});
   }
 
-  // Step 12 (add menu) is not built yet.
-  void showComingSoon(String what) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text("$what coming soon")));
+  /// New events start today, or on the 1st if another month is shown.
+  DateTime get defaultNewEventDate {
+    final now = DateTime.now();
+    final sameMonth =
+        focusedDay.year == now.year && focusedDay.month == now.month;
+    return sameMonth ? now : DateTime(focusedDay.year, focusedDay.month, 1);
+  }
+
+  /// The + menu: add an event (A07) or a product (A04).
+  Future<void> openAddMenu() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.event),
+              title: Text("Add event"),
+              subtitle: Text("Tournament, release or other"),
+              onTap: () => Navigator.pop(context, "event"),
+            ),
+            ListTile(
+              leading: Icon(Icons.inventory_2),
+              title: Text("Add product"),
+              onTap: () => Navigator.pop(context, "product"),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => choice == "event"
+            ? EventEditingScreen(initialDate: defaultNewEventDate)
+            : ProductEditingScreen(),
+      ),
+    );
+    // A new event, or a product with a release date, may appear.
+    if (mounted) setState(() {});
   }
 
   @override
@@ -106,7 +147,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: "Add",
-        onPressed: () => showComingSoon("Adding events and products"),
+        onPressed: openAddMenu,
         child: Icon(Icons.add),
       ),
     );

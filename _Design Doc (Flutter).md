@@ -76,7 +76,7 @@ Secondary screens (A03, A04, A06, A07) open with `Navigator.push` over the whole
   - Normal events have **Delete**, **Close** and **Edit** (opens A07). Delete asks for confirmation; for a weekly event it removes every week.
   - Release events (generated from a product) have **Close** and **View product** (opens A03) instead, with a note that the date is changed by editing the product.
   - The day view and the month refresh after the pop-up closes.
-- **Add button:** the + opens a small menu with **Add event** (A07) and **Add product** (A04).
+- **Add button:** the + opens a small menu with **Add event** (A07) and **Add product** (A04). A new event starts on today's date, or on the 1st when another month is shown.
 - **Event colours:** by type. Tournament uses the primary purple, Release orange, Other grey.
 - **Releases:** every product with a release date automatically appears as an all-day Release event on that date. These events aren't stored separately: to change one, edit the product.
 - **Weekly events:** an event can be marked "Repeats weekly" and then shows on the same weekday every week from its start date.
@@ -91,6 +91,13 @@ Secondary screens (A03, A04, A06, A07) open with `Navigator.push` over the whole
 - Notes
 
 It uses the same pinned Save button, discard confirmation and delete menu as A04.
+
+**Details:**
+- New events default to 18:00–21:00. Moving the start time keeps the event's length.
+- Times use a 24-hour clock. The end time must be after the start time, and the error shows on the End field.
+- With "Repeats weekly" on, a line under the switch says which weekday it repeats on ("Every Friday from this date").
+- Editing a weekly event from any of its days edits the whole series, starting from its original first date.
+- Deleting a weekly event removes every week; the confirmation says so.
 
 ---
 

@@ -300,3 +300,22 @@ List<StoreEvent> eventsForDay(DateTime day) {
 void deleteEvent(String id) {
   sampleEvents.removeWhere((e) => e.id == id);
 }
+
+/// Adds [event], or replaces the one with the same id. In memory only.
+void saveEvent(StoreEvent event) {
+  final index = sampleEvents.indexWhere((e) => e.id == event.id);
+  if (index == -1) {
+    sampleEvents.add(event);
+  } else {
+    sampleEvents[index] = event;
+  }
+}
+
+/// The stored event with [id] (for weekly events, the original with its
+/// first date), or null for release events and unknown ids.
+StoreEvent? storedEventById(String id) {
+  for (final event in sampleEvents) {
+    if (event.id == id) return event;
+  }
+  return null;
+}
