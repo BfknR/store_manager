@@ -30,6 +30,16 @@ class AppStyles {
     }
   }
 
+  /// Colours for chart series (one per game in the pie chart).
+  static final List<Color> chartColors = [
+    Colors.deepPurple,
+    Colors.orange.shade700,
+    Colors.teal,
+    Colors.pink.shade400,
+    Colors.blue,
+    Colors.brown,
+  ];
+
   static final Widget tinySeparator = SizedBox(height: 4, width: 4);
   static final Widget smallSeparator = SizedBox(height: 8, width: 8);
   static final Widget mediumSeparator = SizedBox(height: 16, width: 16);

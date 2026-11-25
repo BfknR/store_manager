@@ -198,6 +198,28 @@ Until Firebase is connected, saves and deletes stay in memory and are lost when 
 
 **Sketch:**
 ![[StatsScreen.jpg]]
+
+**Design (agreed):**
+- **Header:** no app bar, like A01. The period's name sits in small text above "STATS", for example "November 2026".
+- **Period selector:** **Week / Month / Year**, defaulting to Month. It always shows the current period (this week from Monday, this month, this year).
+- **Fixed charts for now.** The dashboard isn't customizable yet, so the sketch's + button is left out. From top to bottom:
+  1. **Two cards side by side:**
+     - **Sales:** units sold, revenue, and profit underneath.
+     - **Best day:** the date with the most revenue in the period, with its revenue. It says "Today" when that's today.
+  2. **Revenue chart:** a line of revenue for this period (per day for Week and Month, per month for Year). A grey dashed line shows the previous period on the same axis to compare. The current line stops at today.
+  3. **Top products:** the 5 products with the most units sold in the period, as horizontal bars.
+  4. **Revenue by game:** a pie chart with a legend.
+- **Calculations:**
+  - Revenue = units × selling price.
+  - Profit = units × (selling price − distributor price).
+  - Both use the prices at the time of the sale.
+- **Package:** [`fl_chart`](https://pub.dev/packages/fl_chart) draws the charts.
+
+**Sample data:** until SumUp is connected (Phase 6), sales come from a generated list in `sample_data.dart`.
+- It covers every day from Jan 1, 2025 to today, with more sales on Fridays and weekends.
+- A product is only sold from its release date.
+- The sample sales don't match each product's `soldUnits`. Both will come from the same source once sales are real.
+
 ---
 
 ## 4. Backend endpoints
@@ -216,7 +238,7 @@ Based on the class project (receipts_app).
 | State       | `setState`                                                                                   |
 | Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (sample data), `lib/repositories`, `lib/styles/app_styles.dart` |
 | Styles      | Shared colours, text styles and separators in `AppStyles`                                    |
-| Packages    | `table_calendar` for the A01 month grid                                                     |
+| Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts                      |
 
 ## 6. Data model
 The first version only has what the screens need. Orders, deliveries, distributors and the tournament reserve will be added when the services are implemented.
@@ -230,5 +252,6 @@ The first version only has what the screens need. Orders, deliveries, distributo
 | `Collection` | id, gameId, name, releaseDate?                                                                                                 |
 | `Product`    | id, name, gameId, collectionId?, type, imageUrl?, releaseDate?, distributorPrice, sellingPrice, stock, soldUnits               |
 | `StoreEvent` | id, title, type, gameId?, start, end?, allDay, repeatsWeekly, notes?, productId? (set on automatic release events) |
+| `Sale`       | id, productId, date, units, unitPrice, unitCost (prices at the time of the sale)                                               |
 
 Until Firebase is connected, the screens read sample data from `lib/data/sample_data.dart`.

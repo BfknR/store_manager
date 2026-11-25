@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import '../models/collection.dart';
 import '../models/game.dart';
 import '../models/product.dart';
+import '../models/sale.dart';
 import '../models/store_event.dart';
 
 // Sample data used by the screens until Firebase is connected.
@@ -316,6 +319,80 @@ void saveEvent(StoreEvent event) {
 StoreEvent? storedEventById(String id) {
   for (final event in sampleEvents) {
     if (event.id == id) return event;
+  }
+  return null;
+}
+
+// ---------- Sales ----------
+
+/// Generated sales from Jan 1, 2025 to today, until SumUp is connected.
+/// More sales on Fridays and weekends, and in the two weeks after a
+/// release. A product is only sold from its release date.
+final List<Sale> sampleSales = generateSampleSales();
+
+List<Sale> generateSampleSales() {
+  final random = Random(42); // Same sales every time the app starts.
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final sales = <Sale>[];
+  for (
+    var day = DateTime(2025, 1, 1);
+    !day.isAfter(today);
+    day = DateTime(day.year, day.month, day.day + 1)
+  ) {
+    final busy = switch (day.weekday) {
+      DateTime.friday => 2.5,
+      DateTime.saturday => 2.0,
+      DateTime.sunday => 1.3,
+      _ => 1.0,
+    };
+    for (final product in sampleProducts) {
+      final release = product.releaseDate;
+      if (release != null && day.isBefore(release)) continue;
+      final isLaunch = release != null && day.difference(release).inDays < 14;
+      final factor = busy * (isLaunch ? 2 : 1);
+      final units = sampleUnits(random, product.type, factor);
+      if (units == 0) continue;
+      sales.add(
+        Sale(
+          id: "s${sales.length + 1}",
+          productId: product.id,
+          date: DateTime(day.year, day.month, day.day, 10 + random.nextInt(10)),
+          units: units,
+          unitPrice: product.sellingPrice,
+          unitCost: product.distributorPrice,
+        ),
+      );
+    }
+  }
+  return sales;
+}
+
+/// Units of one product sold in a day, by product type.
+int sampleUnits(Random random, String type, double factor) {
+  switch (type) {
+    case "Booster":
+      return random.nextInt((3 * factor).round() + 1);
+    case "Display":
+    case "Bundle":
+      return random.nextDouble() < 0.06 * factor ? 1 : 0;
+    case "Deck":
+    case "Prerelease":
+      return random.nextDouble() < 0.25 * factor ? 1 + random.nextInt(2) : 0;
+    default:
+      return random.nextDouble() < 0.4 * factor ? 1 + random.nextInt(2) : 0;
+  }
+}
+
+/// Sales between [from] (included) and [to] (not included).
+List<Sale> salesBetween(DateTime from, DateTime to) => [
+  for (final sale in sampleSales)
+    if (!sale.date.isBefore(from) && sale.date.isBefore(to)) sale,
+];
+
+Product? productById(String id) {
+  for (final product in sampleProducts) {
+    if (product.id == id) return product;
   }
   return null;
 }
