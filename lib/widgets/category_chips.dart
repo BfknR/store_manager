@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/product_category.dart';
+import '../styles/app_styles.dart';
 
 /// Horizontal list of category chips. The first chip is "All" (null id).
 class CategoryChips extends StatelessWidget {
@@ -31,11 +32,16 @@ class CategoryChips extends StatelessWidget {
   }
 
   Widget _chip(String label, String? categoryId) {
+    final selected = selectedCategoryId == categoryId;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         label: Text(label),
-        selected: selectedCategoryId == categoryId,
+        selected: selected,
+        selectedColor: AppStyles.primary,
+        labelStyle: TextStyle(
+          color: selected ? AppStyles.onPrimary : AppStyles.primary,
+        ),
         showCheckmark: false,
         onSelected: (_) => onSelected(categoryId),
       ),

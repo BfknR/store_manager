@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../data/sample_data.dart';
+import '../styles/app_styles.dart';
 import '../widgets/calendar_day_cell.dart';
 import '../widgets/day_view_sheet.dart';
 import '../utils/date_format.dart';
@@ -175,11 +176,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
                 Text(
                   monthNames[focusedDay.month - 1].toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
+                  style: AppStyles.screenTitle,
                 ),
               ],
             ),

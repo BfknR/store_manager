@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../styles/app_styles.dart';
+
 /// Shown instead of a product or collection picture until real images exist.
 class ImagePlaceholder extends StatelessWidget {
   const ImagePlaceholder({super.key, required this.icon});
@@ -28,11 +30,11 @@ class ImagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    // Navy with a cream icon, like the blue cards of the store's website.
     return Container(
-      color: colors.primaryContainer,
+      color: AppStyles.primary,
       alignment: Alignment.center,
-      child: Icon(icon, size: 48, color: colors.onPrimaryContainer),
+      child: Icon(icon, size: 48, color: AppStyles.background),
     );
   }
 }

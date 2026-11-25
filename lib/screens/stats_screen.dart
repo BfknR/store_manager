@@ -120,14 +120,7 @@ class _StatsScreenState extends State<StatsScreen> {
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        Text(
-          "STATS",
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1,
-          ),
-        ),
+        Text("STATS", style: AppStyles.screenTitle),
       ],
     );
   }

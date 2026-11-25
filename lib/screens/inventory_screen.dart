@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/sample_data.dart';
+import '../styles/app_styles.dart';
 import '../models/collection.dart';
 import '../models/product.dart';
 import '../widgets/category_chips.dart';
@@ -131,14 +132,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                Text(
-                  "INVENTORY",
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
+                Text("INVENTORY", style: AppStyles.screenTitle),
               ],
             ),
           ),

@@ -15,13 +15,7 @@ class StoreManagerApp extends StatelessWidget {
     return MaterialApp(
       title: 'Store Manager',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: AppStyles.primary),
-        appBarTheme: AppBarTheme(
-          backgroundColor: AppStyles.primary,
-          foregroundColor: AppStyles.onPrimary,
-        ),
-      ),
+      theme: AppStyles.theme,
       home: HomeScreen(),
     );
   }
