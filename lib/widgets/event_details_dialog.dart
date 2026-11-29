@@ -140,12 +140,17 @@ class EventDetailsDialog extends StatelessWidget {
           if (event.repeatsWeekly) infoRow(Icons.repeat, "Repeats weekly"),
           if (event.players != null)
             infoRow(Icons.groups, "${event.players} players"),
+          // Packs needed per tournament day (players × units per player).
           for (final line in event.reserve)
             infoRow(
               Icons.inventory_2_outlined,
-              "${line.unitsPerPlayer} × "
-              "${productById(line.productId)?.name ?? "Deleted product"}"
-              " per player",
+              event.players == null
+                  ? "${line.unitsPerPlayer} × "
+                        "${productById(line.productId)?.name ?? "Deleted product"}"
+                        " per player"
+                  : "${event.players! * line.unitsPerPlayer} × "
+                        "${productById(line.productId)?.name ?? "Deleted product"}"
+                        " (${line.unitsPerPlayer} per player)",
             ),
           if (event.notes != null) infoRow(Icons.notes, event.notes!),
           if (isRelease)

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/sample_data.dart';
 import '../models/distributor.dart';
+import '../styles/app_styles.dart';
 
 /// A12 - DistributorsScreen: the companies the store orders from.
 /// Adding or editing one opens a small form dialog.
@@ -30,17 +31,30 @@ class _DistributorsScreenState extends State<DistributorsScreen> {
       body: distributors.isEmpty
           ? Center(child: Text("No distributors yet"))
           : ListView(
-              padding: const EdgeInsets.only(bottom: 88),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
               children: [
                 for (final distributor in distributors)
-                  ListTile(
-                    leading: CircleAvatar(
-                      child: Text(distributor.name.substring(0, 1)),
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      leading: CircleAvatar(
+                        backgroundColor: AppStyles.primary,
+                        foregroundColor: AppStyles.background,
+                        child: Text(distributor.name.substring(0, 1)),
+                      ),
+                      title: Text(
+                        distributor.name,
+                        style: AppStyles.cardTitle,
+                      ),
+                      subtitle: Text(contactLine(distributor)),
+                      trailing: Text(orderCountText(distributor.id)),
+                      onTap: () => openForm(distributor),
                     ),
-                    title: Text(distributor.name),
-                    subtitle: Text(contactLine(distributor)),
-                    trailing: Text(orderCountText(distributor.id)),
-                    onTap: () => openForm(distributor),
                   ),
               ],
             ),

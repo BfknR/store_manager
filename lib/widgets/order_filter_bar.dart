@@ -31,6 +31,7 @@ class OrderFilterBar extends StatelessWidget {
           child: TextField(
             controller: searchController,
             autocorrect: false,
+            onTapOutside: (_) => FocusScope.of(context).unfocus(),
             decoration: InputDecoration(
               hintText: "Search products, titles or notes",
               prefixIcon: Icon(Icons.search),
@@ -135,7 +136,12 @@ class OrderFilterBar extends StatelessWidget {
           color: active ? colors.onPrimary : colors.primary,
         ),
         deleteIconColor: colors.onPrimary,
-        onPressed: onTap,
+        onPressed: () {
+          // Otherwise the search box takes the focus back (and the
+          // keyboard) when the sheet closes.
+          FocusScope.of(context).unfocus();
+          onTap();
+        },
         onDeleted: active ? onClear : null,
       ),
     );

@@ -467,7 +467,7 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
               children: [
                 Text(product?.name ?? "Deleted product"),
                 Text(
-                  "per player · ${players * line.unitsPerPlayer} per day",
+                  "per player · ${players * line.unitsPerPlayer} needed per day",
                   style: TextStyle(
                     fontSize: 12,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,

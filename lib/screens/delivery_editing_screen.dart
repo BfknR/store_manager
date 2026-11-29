@@ -188,11 +188,16 @@ class _DeliveryEditingScreenState extends State<DeliveryEditingScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   Text(
-                    distributorById(order.distributorId)?.name ?? "",
+                    order.title ??
+                        distributorById(order.distributorId)?.name ??
+                        "",
                     style: AppStyles.sectionTitle,
                   ),
                   Text(
-                    "Order of ${formatLongDate(order.orderDate)}",
+                    order.title == null
+                        ? "Order of ${formatLongDate(order.orderDate)}"
+                        : "${distributorById(order.distributorId)?.name ?? ""}"
+                              " · Order of ${formatLongDate(order.orderDate)}",
                     style: TextStyle(color: colors.onSurfaceVariant),
                   ),
                   AppStyles.mediumSeparator,
