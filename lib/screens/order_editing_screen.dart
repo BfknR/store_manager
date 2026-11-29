@@ -207,7 +207,8 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
   Future<void> addProduct() async {
     final product = await ProductPicker.show(
       context,
-      excludeIds: {for (final line in lines) line.productId},
+      inOrderIds: {for (final line in lines) line.productId},
+      allowCreate: true,
     );
     if (product == null) return;
     lines.add(

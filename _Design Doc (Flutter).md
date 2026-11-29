@@ -282,7 +282,8 @@ Until Firebase is connected, saves and deletes stay in memory and are lost when 
 - **Suggestions while typing:** a list under the search box updates with every character, so the user can stop typing as soon as the product shows up.
   - From the first character for names and categories, and from the third digit for EANs (fewer digits match too much).
   - Digits match from the start of the EAN, also counting the leading 0 of a 12-digit code; text matches anywhere in the name or category, ignoring case and accents ("pokemon" finds "Pokémon").
-  - Order: exact EAN, then EANs that start with what was typed, then names that start with it, then names that contain it. Up to 8 suggestions.
+  - Several words can match separately, each in the name or the category: "pokemon booster" finds "Stellar Tides - Booster" in Pokémon.
+  - Order: exact EAN, then EANs that start with what was typed, then names that start with it, then names that contain it, then categories that contain it, then products where every word matches. Up to 8 suggestions. With an empty search, every product is listed by name.
   - Each suggestion shows the name, the category and the EAN, with the typed part in bold, and the last cost it was ordered at.
   - Products already in the order are marked "In order" and can't be added twice.
   - Tapping a suggestion adds it to the order. A full, valid EAN that matches exactly is added straight away, without tapping.
