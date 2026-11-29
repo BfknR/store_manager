@@ -254,12 +254,17 @@ Until Firebase is connected, saves and deletes stay in memory and are lost when 
 **Layout notes:**
 - No app bar, like A01 and A05. The header shows the number of orders shown (after the filter) in small text above "ORDERS", with the Products and Distributors buttons on the right.
 
-**Filter (required, details to agree):**
-- **Distributor:** one distributor, or all.
-- **Date:** by order date. Presets (this month, last 3 months, this year) and a custom range.
-- **Product:** a search that keeps orders containing a matching product. It also matches order titles.
-- With a filter on, the header count and an "X filters · Clear" line show what is being filtered.
-- The exact controls (chips, sheet, search bar) will be agreed before building it.
+**Filter:** below the header, all orders are shown by default.
+- **Search box** ("Search products, titles or notes"): keeps orders whose title, notes or product names contain every typed word, ignoring case and accents, or that have a product whose EAN starts with the typed digits (from the third digit). "delta reign" shows every order with a Delta Reign product.
+- **Chips** in a row that scrolls sideways. Each opens a bottom sheet; an active chip turns navy, shows what's chosen and has a ✕ to clear it.
+  - **Distributor:** one or several distributors (ticks). None ticked means all.
+  - **Date** (order date): All time, This month, Last 3 months, This year, or a custom range.
+  - **Status:** one or several of Pending, Partial and Complete. None ticked means all.
+  - **Hide complete:** an on/off chip, for a quick look at what's still open.
+- **Clear** at the end of the row removes every filter and the search.
+- With a filter on, the header says "2 of 4 orders".
+- No results: "No orders match these filters" with a **Clear filters** button.
+- Filters stay while the app is open (also when switching tabs) and reset when it restarts.
 
 ### A09 - OrderDetailsScreen
 **Purpose:** The register of one order.

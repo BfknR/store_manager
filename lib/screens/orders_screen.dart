@@ -4,7 +4,9 @@ import '../data/sample_data.dart';
 import '../models/order.dart';
 import '../styles/app_styles.dart';
 import '../utils/date_format.dart';
+import '../utils/order_filter.dart';
 import '../utils/stock_calculations.dart';
+import '../widgets/order_filter_bar.dart';
 import '../widgets/status_chip.dart';
 import 'distributors_screen.dart';
 import 'inventory_screen.dart';
@@ -21,6 +23,22 @@ class OrdersScreen extends StatefulWidget {
 }
 
 class _OrdersScreenState extends State<OrdersScreen> {
+  /// Kept while the app is open, also when switching tabs.
+  OrderFilter filter = OrderFilter();
+  final searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  void clearFilters() {
+    searchController.clear();
+    filter = OrderFilter();
+    setState(() {});
+  }
+
   // Each "open" waits for the screen to close and then rebuilds.
 
   Future<void> openOrder(Order order) async {
@@ -69,17 +87,30 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final orders = [...sampleOrders]
-      ..sort((a, b) => b.orderDate.compareTo(a.orderDate));
+    final orders = filterOrders(
+      sampleOrders,
+      sampleDeliveries,
+      filter,
+      productById,
+      DateTime.now(),
+    )..sort((a, b) => b.orderDate.compareTo(a.orderDate));
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
             buildHeader(orders.length),
+            OrderFilterBar(
+              filter: filter,
+              searchController: searchController,
+              onChanged: (value) {
+                filter = value;
+                setState(() {});
+              },
+            ),
             Expanded(
               child: orders.isEmpty
-                  ? Center(child: Text("No orders yet"))
+                  ? buildEmpty()
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
                       itemCount: orders.length,
@@ -105,9 +136,28 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 
+  Widget buildEmpty() {
+    if (sampleOrders.isEmpty) return Center(child: Text("No orders yet"));
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text("No orders match these filters"),
+          AppStyles.smallSeparator,
+          OutlinedButton(onPressed: clearFilters, child: Text("CLEAR FILTERS")),
+        ],
+      ),
+    );
+  }
+
   /// Order count in small text above "ORDERS", like the calendar header,
-  /// with the Products and Distributors buttons on the right.
+  /// with the Products and Distributors buttons on the right. While a
+  /// filter is on it says "2 of 4 orders".
   Widget buildHeader(int count) {
+    final total = sampleOrders.length;
+    final countText = filter.isActive
+        ? "$count of $total orders"
+        : (count == 1 ? "1 order" : "$count orders");
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
       child: Row(
@@ -117,7 +167,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  count == 1 ? "1 order" : "$count orders",
+                  countText,
                   style: TextStyle(
                     fontSize: 16,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
