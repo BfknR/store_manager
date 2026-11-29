@@ -7,11 +7,12 @@ import '../utils/date_format.dart';
 import '../utils/stock_calculations.dart';
 import '../widgets/status_chip.dart';
 import 'distributors_screen.dart';
+import 'inventory_screen.dart';
 import 'order_details_screen.dart';
 import 'order_editing_screen.dart';
 
 /// A08 - OrdersScreen: every order to a distributor, newest first.
-/// Opened from the A02 header.
+/// The first tab of the app.
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
 
@@ -34,6 +35,14 @@ class _OrdersScreenState extends State<OrdersScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => DistributorsScreen()),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> openProducts() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => InventoryScreen()),
     );
     if (mounted) setState(() {});
   }
@@ -63,31 +72,72 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final orders = [...sampleOrders]
       ..sort((a, b) => b.orderDate.compareTo(a.orderDate));
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Orders"),
-        actions: [
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            buildHeader(orders.length),
+            Expanded(
+              child: orders.isEmpty
+                  ? Center(child: Text("No orders yet"))
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                      itemCount: orders.length,
+                      separatorBuilder: (context, index) =>
+                          AppStyles.smallSeparator,
+                      itemBuilder: (context, index) => OrderCard(
+                        order: orders[index],
+                        onTap: () => openOrder(orders[index]),
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        // The tabs stay alive in the IndexedStack, so their buttons
+        // can't share the default hero tag.
+        heroTag: null,
+        tooltip: "New order",
+        onPressed: openNewOrder,
+        child: Icon(Icons.add),
+      ),
+    );
+  }
+
+  /// Order count in small text above "ORDERS", like the calendar header,
+  /// with the Products and Distributors buttons on the right.
+  Widget buildHeader(int count) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  count == 1 ? "1 order" : "$count orders",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                Text("ORDERS", style: AppStyles.screenTitle),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: "Products",
+            icon: Icon(Icons.category_outlined),
+            onPressed: openProducts,
+          ),
           IconButton(
             tooltip: "Distributors",
             icon: Icon(Icons.local_shipping_outlined),
             onPressed: openDistributors,
           ),
         ],
-      ),
-      body: orders.isEmpty
-          ? Center(child: Text("No orders yet"))
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-              itemCount: orders.length,
-              separatorBuilder: (context, index) => AppStyles.smallSeparator,
-              itemBuilder: (context, index) => OrderCard(
-                order: orders[index],
-                onTap: () => openOrder(orders[index]),
-              ),
-            ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: "New order",
-        onPressed: openNewOrder,
-        child: Icon(Icons.add),
       ),
     );
   }

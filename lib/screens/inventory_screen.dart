@@ -8,11 +8,11 @@ import '../widgets/category_chips.dart';
 import '../widgets/inventory_card.dart';
 import '../widgets/product_grid.dart';
 import 'collection_screen.dart';
-import 'orders_screen.dart';
 import 'product_details_screen.dart';
 import 'product_editing_screen.dart';
 
 /// A02 - InventoryScreen: products by category, grouped by collection or all.
+/// Opened from the Products button in the A08 header.
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
 
@@ -62,15 +62,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> openOrders() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => OrdersScreen()),
-    );
-    // Deliveries can change distributor prices.
-    if (mounted) setState(() {});
-  }
-
   Future<void> openNewProduct() async {
     await Navigator.push(
       context,
@@ -103,24 +94,26 @@ class _InventoryScreenState extends State<InventoryScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        // Both tabs stay alive in the IndexedStack, so their buttons
-        // can't share the default hero tag.
-        heroTag: null,
-        tooltip: "Add",
+        tooltip: "Add product",
         onPressed: openNewProduct,
         child: Icon(Icons.add),
       ),
     );
   }
 
-  /// Product count in small text above "INVENTORY", like the calendar
-  /// header, with the show-all toggle where the calendar has its arrows.
+  /// Back button, then the product count in small text above "INVENTORY",
+  /// like the calendar header, with the show-all toggle on the right.
   Widget buildHeader() {
     final count = filteredProducts.length;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+      padding: const EdgeInsets.fromLTRB(4, 8, 8, 0),
       child: Row(
         children: [
+          IconButton(
+            tooltip: "Back",
+            icon: Icon(Icons.arrow_back),
+            onPressed: () => Navigator.maybePop(context),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,11 +128,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 Text("INVENTORY", style: AppStyles.screenTitle),
               ],
             ),
-          ),
-          IconButton(
-            tooltip: "Orders",
-            icon: Icon(Icons.local_shipping_outlined),
-            onPressed: openOrders,
           ),
           IconButton.outlined(
             tooltip: showAll ? "Group by collection" : "Show all products",

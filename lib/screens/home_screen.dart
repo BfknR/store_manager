@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'calendar_screen.dart';
-import 'inventory_screen.dart';
+import 'orders_screen.dart';
 import 'stats_screen.dart';
 
 /// A00 - Main Scaffold: holds the three tabs and the bottom navigation bar.
@@ -19,9 +19,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screens = [InventoryScreen(), CalendarScreen(), StatsScreen()];
+    final screens = [OrdersScreen(), CalendarScreen(), StatsScreen()];
     return PopScope(
-      // Back from Inventory or Stats returns to Calendar before leaving the app.
+      // Back from Orders or Stats returns to Calendar before leaving the app.
       canPop: selectedIndex == calendarIndex,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
@@ -40,9 +40,9 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           destinations: [
             NavigationDestination(
-              icon: Icon(Icons.category_outlined),
-              selectedIcon: Icon(Icons.category),
-              label: "Inventory",
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: "Orders",
             ),
             NavigationDestination(
               icon: Icon(Icons.calendar_today_outlined),
