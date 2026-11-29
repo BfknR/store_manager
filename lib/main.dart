@@ -1,14 +1,10 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:store_manager/screens/home_screen.dart';
 
-import 'firebase_options.dart';
+import 'screens/splash_screen.dart';
 import 'styles/app_styles.dart';
 
-Future<void> main() async {
-  // Firebase needs the Flutter engine ready before it starts.
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const StoreManagerApp());
 }
 
@@ -21,7 +17,9 @@ class StoreManagerApp extends StatelessWidget {
       title: 'Store Manager',
       debugShowCheckedModeBanner: false,
       theme: AppStyles.theme,
-      home: HomeScreen(),
+      // Firebase starts in the splash screen, which then opens the app or
+      // the sign-in screen.
+      home: SplashScreen(),
     );
   }
 }

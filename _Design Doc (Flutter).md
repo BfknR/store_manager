@@ -45,8 +45,23 @@ Even though the app is custom-made it must be open for new potential clients.
 | A10  | OrderEditingScreen   | Create or edit an order. Products can be found by name or EAN, or created on the spot.                                                                                   |
 | A11  | DeliveryEditingScreen| Record what arrived from an order, or edit a delivery.                                                                                                                         |
 | A12  | DistributorsScreen   | The distributors the store orders from, with a form dialog to add or edit one. Opened from A08.                                                                               |
+| A13  | SplashScreen         | First screen: starts Firebase and opens the app or the sign-in screen.                                                                                                        |
+| A14  | SignInScreen         | Sign in. For now only "Continue as guest".                                                                                                                                    |
 
 ---
+### A13 - SplashScreen
+**Purpose:** Start the app, as in the class project (receptari).
+- Navy background with the app icon, "Store Manager", the version and a status line ("Connecting to the backend...").
+- Starts Firebase (`Firebase.initializeApp`). Then, if someone is already signed in, it opens the app (A00); otherwise A14. It replaces itself, so back never returns to it.
+- If Firebase can't start, it says so and shows **Retry**.
+
+### A14 - SignInScreen
+**Purpose:** Sign in before using the app, since Firestore only accepts signed-in users.
+- The app icon, "STORE MANAGER" and a one-line description, with a full-width **Continue as guest** button at the bottom.
+- **Guest** uses Firebase anonymous sign-in: no email or password, but Firebase gives a real user id and the user stays signed in between launches.
+- A proper login comes later. A guest account can then be *linked* to an email and password and keeps the same user, so nothing is lost and no screen needs to change but this one.
+- Errors show a SnackBar with **Retry**; if guest sign-in is disabled in the Firebase console it says so.
+
 ### A00 - Main Scaffold
 The three main screens (A08, A01, A05) share the BottomNavigationBar. It has 3 options, shows icons only without labels, and has Calendar in the middle as the screen the app opens on. Pressing back on another tab returns to Calendar.
 
@@ -249,10 +264,11 @@ Until Firebase is connected, saves and deletes stay in memory and are lost when 
 | Filter        | Narrows the list, see below.                                                            |
 | Products      | A button in the header opens the product list (A02). It took the place of the Orders button that A02 used to have. |
 | Distributors  | A truck button in the header opens A12.                                                |
+| Account       | A person button in the header shows who is signed in and has **Sign out** (back to A14). A guest is warned that a signed-out guest account can't be recovered. |
 | AddButton     | Opens A10 blank. With no distributors yet, a message offers to add one first.          |
 
 **Layout notes:**
-- No app bar, like A01 and A05. The header shows the number of orders shown (after the filter) in small text above "ORDERS", with the Products and Distributors buttons on the right.
+- No app bar, like A01 and A05. The header shows the number of orders shown (after the filter) in small text above "ORDERS", with the Products, Distributors and Account buttons on the right.
 
 **Filter:** below the header, all orders are shown by default.
 - **Search box** ("Search products, titles or notes"): keeps orders whose title, notes or product names contain every typed word, ignoring case and accents, or that have a product whose EAN starts with the typed digits (from the third digit). "delta reign" shows every order with a Delta Reign product.
@@ -317,7 +333,7 @@ Until Firebase is connected, saves and deletes stay in memory and are lost when 
 ## 4. Backend endpoints
 
 I will mainly use a Firebase database for most the data saved on the app.
-This will evolve into Firebase Auth once new clients join it.
+**Auth:** Firebase Auth. For now only anonymous (guest) sign-in, which must be enabled in the console (Authentication → Sign-in method → Anonymous). It will grow into email accounts, each linked to its store, once new clients join.
 I also have plans to connect it to the SumUp API which is the one used by the store to manage sales and stock. The app only reads sales from it, for the stats.
 
 
@@ -331,7 +347,7 @@ Based on the class project (receipts_app).
 | Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (sample data), `lib/utils` (formatting, order and tournament calculations), `lib/repositories`, `lib/styles/app_styles.dart` |
 | Tests       | `test/stock_calculations_test.dart` covers order status and the units needed for tournaments; `test/ean_test.dart` covers EAN checking, normalising and prefix search. The calculations take the lists as parameters, so they work the same with Firebase. |
 | Styles      | Shared colours, text styles, separators and the app theme in `AppStyles` (see Colours below) |
-| Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts, `firebase_core` |
+| Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts, `firebase_core`, `firebase_auth` |
 | App ID      | `dev.ajproductions.storemanager` on iOS and Android (replaces the course's `cat.cifovirtual.*`) |
 | Firebase    | Project `store-manager-ajproductions`, Firestore in a Europe location, started in production mode (everything blocked until our rules in 8.3). Set up with `flutterfire configure`, which generated `lib/firebase_options.dart` and the iOS/Android config files. `main()` initialises Firebase before the app starts. Free Spark plan until Cloud Functions are needed. |
 

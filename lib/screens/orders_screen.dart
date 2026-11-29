@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../data/sample_data.dart';
@@ -12,6 +13,7 @@ import 'distributors_screen.dart';
 import 'inventory_screen.dart';
 import 'order_details_screen.dart';
 import 'order_editing_screen.dart';
+import 'sign_in_screen.dart';
 
 /// A08 - OrdersScreen: every order to a distributor, newest first.
 /// The first tab of the app.
@@ -63,6 +65,41 @@ class _OrdersScreenState extends State<OrdersScreen> {
       MaterialPageRoute(builder: (context) => InventoryScreen()),
     );
     if (mounted) setState(() {});
+  }
+
+  /// Who is signed in, and a way out. A guest who signs out can't get the
+  /// same guest account back, so it asks first.
+  Future<void> openAccount() async {
+    final user = FirebaseAuth.instance.currentUser;
+    final signOut = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Account"),
+        content: Text(
+          user == null || user.isAnonymous
+              ? "You're using the app as a guest. If you sign out, this "
+                    "guest account can't be recovered."
+              : "Signed in as ${user.email ?? "unknown"}.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text("CLOSE"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text("SIGN OUT"),
+          ),
+        ],
+      ),
+    );
+    if (signOut != true) return;
+    await FirebaseAuth.instance.signOut();
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (context) => SignInScreen()),
+      (route) => false,
+    );
   }
 
   Future<void> openNewOrder() async {
@@ -186,6 +223,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
             tooltip: "Distributors",
             icon: Icon(Icons.local_shipping_outlined),
             onPressed: openDistributors,
+          ),
+          IconButton(
+            tooltip: "Account",
+            icon: Icon(Icons.account_circle_outlined),
+            onPressed: openAccount,
           ),
         ],
       ),
