@@ -1,9 +1,7 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
 import '../data/purchases.dart';
-import '../data/sample_data_loader.dart';
 import '../models/order.dart';
 import '../styles/app_styles.dart';
 import '../utils/date_format.dart';
@@ -12,10 +10,8 @@ import '../utils/stock_calculations.dart';
 import '../widgets/order_filter_bar.dart';
 import '../widgets/status_chip.dart';
 import 'distributors_screen.dart';
-import 'inventory_screen.dart';
 import 'order_details_screen.dart';
 import 'order_editing_screen.dart';
-import 'sign_in_screen.dart';
 
 /// A08 - OrdersScreen: every order to a distributor, newest first.
 /// The first tab of the app.
@@ -61,49 +57,6 @@ class _OrdersScreenState extends State<OrdersScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> openProducts() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => InventoryScreen()),
-    );
-    if (mounted) setState(() {});
-  }
-
-  /// Who is signed in, and a way out. A guest who signs out can't get the
-  /// same guest account back, so it asks first.
-  Future<void> openAccount() async {
-    final user = FirebaseAuth.instance.currentUser;
-    final signOut = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text("Account"),
-        content: Text(
-          user == null || user.isAnonymous
-              ? "You're using the app as a guest. If you sign out, this "
-                    "guest account can't be recovered."
-              : "Signed in as ${user.email ?? "unknown"}.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text("CLOSE"),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text("SIGN OUT"),
-          ),
-        ],
-      ),
-    );
-    if (signOut != true) return;
-    await FirebaseAuth.instance.signOut();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => SignInScreen()),
-      (route) => false,
-    );
-  }
-
   Future<void> openNewOrder() async {
     if (Purchases.distributors.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -138,26 +91,6 @@ class _OrdersScreenState extends State<OrdersScreen> {
         ),
       );
     }
-    if (mounted) setState(() {});
-  }
-
-  bool loadingSample = false;
-
-  // TEMPORARY (see sample_data_loader.dart).
-  Future<void> loadSample() async {
-    loadingSample = true;
-    setState(() {});
-    try {
-      await loadSamplePurchases();
-    } catch (e) {
-      debugPrint("Sample orders not loaded: $e");
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Couldn't load the sample orders")),
-        );
-      }
-    }
-    loadingSample = false;
     if (mounted) setState(() {});
   }
 
@@ -229,8 +162,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 
-  /// Nothing in Firestore yet. The sample-data button is temporary, like
-  /// the one on the product list.
+  /// Nothing in Firestore yet.
   Widget buildNoOrders() {
     return Center(
       child: Padding(
@@ -240,73 +172,38 @@ class _OrdersScreenState extends State<OrdersScreen> {
           children: [
             Text("No orders yet", style: AppStyles.sectionTitle),
             AppStyles.smallSeparator,
-            Text(
-              "Create one with +, or load the sample orders to try the app.",
-              textAlign: TextAlign.center,
-            ),
-            if (Purchases.isEmpty) ...[
-              AppStyles.mediumSeparator,
-              OutlinedButton.icon(
-                onPressed: loadingSample ? null : loadSample,
-                icon: loadingSample
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Icon(Icons.download),
-                label: Text("LOAD SAMPLE ORDERS"),
-              ),
-            ],
+            Text("Create one with +.", textAlign: TextAlign.center),
           ],
         ),
       ),
     );
   }
 
-  /// Order count in small text above "ORDERS", like the calendar header,
-  /// with the Products and Distributors buttons on the right. While a
-  /// filter is on it says "2 of 4 orders".
+  /// Order count in small text above "ORDERS", like the calendar header.
+  /// While a filter is on it says "2 of 4 orders". Products, distributors
+  /// and the account are in Settings.
   Widget buildHeader(int count) {
     final total = Purchases.orders.length;
     final countText = filter.isActive
         ? "$count of $total orders"
         : (count == 1 ? "1 order" : "$count orders");
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  countText,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                Text("ORDERS", style: AppStyles.screenTitle),
-              ],
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              countText,
+              style: TextStyle(
+                fontSize: 16,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          IconButton(
-            tooltip: "Products",
-            icon: Icon(Icons.category_outlined),
-            onPressed: openProducts,
-          ),
-          IconButton(
-            tooltip: "Distributors",
-            icon: Icon(Icons.local_shipping_outlined),
-            onPressed: openDistributors,
-          ),
-          IconButton(
-            tooltip: "Account",
-            icon: Icon(Icons.account_circle_outlined),
-            onPressed: openAccount,
-          ),
-        ],
+            Text("ORDERS", style: AppStyles.screenTitle),
+          ],
+        ),
       ),
     );
   }

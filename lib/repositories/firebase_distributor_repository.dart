@@ -1,10 +1,13 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show CollectionReference;
+
 import '../models/distributor.dart';
 import 'distributor_repository.dart';
 import 'store_path.dart';
 
 /// Distributors in `stores/{storeId}/distributors`, keyed by their id.
 class FirebaseDistributorRepository extends DistributorRepository {
-  final distributors = storeCollection("distributors");
+  CollectionReference<Map<String, dynamic>> get distributors =>
+      storeCollection("distributors");
 
   @override
   Future<List<Distributor>> getDistributors() async {

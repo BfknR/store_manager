@@ -13,12 +13,20 @@ import '../widgets/image_placeholder.dart';
 /// Closes with the saved [Product], or with [ProductEditingScreen.deleted]
 /// when the product was deleted.
 class ProductEditingScreen extends StatefulWidget {
-  const ProductEditingScreen({super.key, this.product, this.initialCategoryId});
+  const ProductEditingScreen({
+    super.key,
+    this.product,
+    this.initialCategoryId,
+    this.initialCollectionId,
+  });
 
   final Product? product;
 
   /// Pre-selected category when creating a product.
   final String? initialCategoryId;
+
+  /// Used when adding a product from a collection's screen (A06).
+  final String? initialCollectionId;
 
   static const String deleted = "deleted";
 
@@ -33,7 +41,8 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
   bool get isNew => original == null;
 
   late String? categoryId = original?.categoryId ?? widget.initialCategoryId;
-  late String? collectionId = original?.collectionId;
+  late String? collectionId =
+      original?.collectionId ?? widget.initialCollectionId;
   late String? type = original?.type;
   late DateTime? releaseDate = original?.releaseDate;
 

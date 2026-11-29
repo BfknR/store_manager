@@ -9,9 +9,9 @@ up: "[[PROJECT - Desenvolupament d'aplicacions mòbils per a iOS i Android amb F
 **Client:** El Encuentro, a hobby store focused on card games which has many problems with distributors and they want to keep a register of what they order and what they receive.
 **Problem it solves:** Distributors sometimes don’t send all the product the store asked for and as they only charge the ones they send, there’s no register of how many they didn’t send.
 
-**Summary:** An app for card-game stores to track orders to distributors: what was ordered, what arrived in each delivery and what is still missing, with filters by distributor, date and product. It also has a calendar of events and releases, and sales stats.
+**Summary:** An app for card-game stores to track orders to distributors: what was ordered, what arrived in each delivery and what is still missing, with filters by distributor, date and product. It also has a calendar of events and releases.
 
-**Stock is not tracked in the app.** The store already manages stock in SumUp, so the app keeps a product list (what can be ordered) but no stock counts.
+**Stock and sales are not tracked in the app.** The store already manages stock and sales stats in SumUp, so the app keeps a product list (what can be ordered) but no stock counts or sales, and it doesn't connect to SumUp.
 
 This app must be ready to be updated adapting to the needs of the store as it’s a custom app for them.
 
@@ -23,10 +23,11 @@ Even though the app is custom-made it must be open for new potential clients.
 | --- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------- |
 | F01 | Orders         | Register orders to distributors and their deliveries, see what is still pending, and filter orders by distributor, date and product. Products can be created while making an order. | Must                             | A08–A12 |
 | F02 | Invoice Reader | Receive a PDF with an invoice, understand which products have been bought to a distributor and suggest the order or delivery that matches it. | Could                            |         |
-| F03 | Data analysis  | Provide graphs and information on how each product is performing, including tournament tickets.                                                   | Could                            | A05     |
-| F04 | SumUp API      | Read from the SumUp API which sales have been made, for the stats. Stock stays in SumUp.                                                          | Should                           | A05     |
+| F03 | Data analysis  | **Dropped:** the store already has its sales stats in SumUp.                                                                                       | -                                | -       |
+| F04 | SumUp API      | **Dropped:** the app doesn't connect to SumUp. Stock and sales stay there.                                                                         | -                                | -       |
 | F05 | Calendar       | Show a calendar with product releases and the products needed for tournaments.<br>Link to Google Calendar if possible.                            | Must                             | A01, A07 |
 | F06 | Products       | A product list (what the store orders), divided by category and collection. No stock.                                                             | Must                             | A02–A04, A06 |
+| F07 | Settings       | Account and sign out, the store, and the store's lists (products with their categories and collections, and distributors).                       | Must                             | A05 |
 
 ## 3. Screen list
 ### Summary
@@ -34,25 +35,26 @@ Even though the app is custom-made it must be open for new potential clients.
 | Code | Name                 | Description                                                                                                                                                                    |
 | ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A01  | CalendarScreen       | Main screen of the application. View and manage events and product releases.                                                                                                   |
-| A02  | InventoryScreen      | List of all the products the store orders. Opened from the A08 header.                                                                                                         |
-| A03  | ProductDetailsScreen | Data of a specific selected product. Release date, distributor’s price, selling price, sold units, units needed for tournaments, units on order, etc.                         |
+| A02  | InventoryScreen      | List of all the products the store orders. Opened from Settings (A05).                                                                                                         |
+| A03  | ProductDetailsScreen | Data of a specific selected product. Release date, distributor’s price, selling price, units needed for tournaments, units on order, etc.                                     |
 | A04  | ProductEditingScreen | Updates the data of a product, must have all the fields on ProductDetailsScreen but open to modification. When creating a product it will open a blank version of this screen. |
-| A05  | StatsScreen          | A dashboard with several graphs showing information on events and products performance customizable.                                                                           |
+| A05  | SettingsScreen       | Third tab: account and sign out, the store, and links to its lists (products, distributors, categories and collections). Replaced the Stats screen.                            |
 | A06  | CollectionScreen     | Products of one collection. Opened from a collection card on A02.                                                                                                              |
 | A07  | EventEditingScreen   | Create or edit an event (tournament, release or other). Opened from A01.                                                                                                       |
 | A08  | OrdersScreen         | Main tab. Every order to a distributor with its status, with a filter by distributor, date and product.                                                                        |
 | A09  | OrderDetailsScreen   | One order: ordered, received and pending units per product, and its deliveries.                                                                                                |
 | A10  | OrderEditingScreen   | Create or edit an order. Products can be found by name or EAN, or created on the spot.                                                                                   |
 | A11  | DeliveryEditingScreen| Record what arrived from an order, or edit a delivery.                                                                                                                         |
-| A12  | DistributorsScreen   | The distributors the store orders from, with a form dialog to add or edit one. Opened from A08.                                                                               |
+| A12  | DistributorsScreen   | The distributors the store orders from, with a form dialog to add or edit one. Opened from Settings (A05).                                                                    |
 | A13  | SplashScreen         | First screen: starts Firebase and opens the app or the sign-in screen.                                                                                                        |
 | A14  | SignInScreen         | Sign in. For now only "Continue as guest".                                                                                                                                    |
+| A15  | JoinStoreScreen      | Asks once for the store code, which makes the user a member of their store.                                                                                                  |
 
 ---
 ### A13 - SplashScreen
 **Purpose:** Start the app, as in the class project (receptari).
 - Navy background with the app icon, "Store Manager", the version and a status line ("Connecting to the backend...").
-- Starts Firebase (`Firebase.initializeApp`). If nobody is signed in it opens A14. Otherwise it loads the store's data ("Loading the store's data...": categories, collections, products, distributors, orders, deliveries and events) and opens the app (A00). It replaces itself, so back never returns to it.
+- Starts Firebase (`Firebase.initializeApp`). If nobody is signed in it opens A14. Otherwise it finds the user's store ("Finding your store..."); if they haven't joined one it opens A15. Then it loads the store's data ("Loading the store's data...": categories, collections, products, distributors, orders, deliveries and events) and opens the app (A00). It replaces itself, so back never returns to it.
 - A14 comes back here after signing in, so the loading happens in one place.
 - If Firebase can't start or the data can't be loaded, it says so and shows **Retry**.
 
@@ -63,6 +65,14 @@ Even though the app is custom-made it must be open for new potential clients.
 - A proper login comes later. A guest account can then be *linked* to an email and password and keeps the same user, so nothing is lost and no screen needs to change but this one.
 - Errors show a SnackBar with **Retry**; if guest sign-in is disabled in the Firebase console it says so.
 
+### A15 - JoinStoreScreen
+**Purpose:** Link the signed-in user to their store, so the security rules let them see its data.
+- A store icon, "JOIN YOUR STORE", a line saying it's only needed once on this device, a **Store code** field (capitals, e.g. `ABCD-1234`) and a full-width **Join store** button.
+- The code can be typed in any case and with spaces; it's stored in capitals without spaces.
+- A wrong code shows "Wrong code. Check it with the store's owner." under the field. A connection error says so too.
+- Joining goes back through A13, which loads the store's data and opens the app.
+- A guest who signs out gets a new user id, so they'll be asked for the code again.
+
 ### A00 - Main Scaffold
 The three main screens (A08, A01, A05) share the BottomNavigationBar. It has 3 options, shows icons only without labels, and has Calendar in the middle as the screen the app opens on. Pressing back on another tab returns to Calendar.
 
@@ -72,9 +82,9 @@ Secondary screens (A02–A04, A06, A07, A09–A12) open with `Navigator.push` ov
 | -------- | ------ |
 | Orders   | A08    |
 | Calendar | A01    |
-| Stats    | A05    |
+| Settings | A05    |
 
-Orders took the Inventory tab's place, and the product list (A02) moved to a button in the Orders header: the two swapped places.
+Orders took the Inventory tab's place, and Settings took the Stats tab's place. The product list (A02, where categories and collections are managed too), distributors (A12) and the account are reached from Settings.
 
 
 ### A01 - CalendarScreen
@@ -102,7 +112,7 @@ Orders took the Inventory tab's place, and the product list (A02) moved to a but
   - Normal events have **Delete**, **Close** and **Edit** (opens A07). Delete asks for confirmation; for a weekly event it removes every week.
   - Release events (generated from a product) have **Close** and **View product** (opens A03) instead, with a note that the date is changed by editing the product.
   - The day view and the month refresh after the pop-up closes.
-- **Add button:** the + opens a small menu with **Add event** (A07) and **Add product** (A04). **Temporary:** while there are no stored events it also offers **Load sample events**. A new event starts on today's date, or on the 1st when another month is shown.
+- **Add button:** the + opens a small menu with **Add event** (A07) and **Add product** (A04). A new event starts on today's date, or on the 1st when another month is shown.
 - **Event colours:** by type. Tournament uses the primary navy, Release orange, Other teal.
 - **Releases:** every product with a release date automatically appears as an all-day Release event on that date. These events aren't stored separately: to change one, edit the product.
 - **Weekly events:** an event can be marked "Repeats weekly" and then shows on the same weekday every week from its start date.
@@ -134,7 +144,7 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 ---
 
 ### A02 - InventoryScreen
-**Purpose:** View and edit the products the store orders, divided by category and collections. There is no stock: this is the product list used by orders and tournaments. It is no longer a tab: it opens from the A08 header.
+**Purpose:** View and edit the products the store orders, divided by category and collections, and manage the categories and collections themselves, so they live with their products. There is no stock: this is the product list used by orders and tournaments. It is no longer a tab: it opens from Settings (A05).
 
 **Sketch:
 ![[InventoryScreen.jpg]]
@@ -142,32 +152,41 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 
 | Element      | Action                                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| AddButton    | Opens ProductEditingScreen(A04) blank.                                                                                         |
+| AddButton    | Opens a menu: **Add product** (A04 blank, with the selected chip's category), **Add collection** (the collection dialog for the selected category; with "All" selected it asks for the category) and **Add category**. |
+| Edit category | With a category chip selected, a ✎ button pinned to the right of the chip row opens the category dialog: rename, or delete when nothing uses it. Deleting it goes back to "All". |
 | ShowAll      | A toggle that changes between viewing all products or viewing them grouped by collection. Default: grouped by collection.     |
 | Scroll Chips | A horizontal list of chips with all the categories on the inventory. Pressing them changes the active category we are viewing. The first chip is "All". |
-| Back         | A back button in the header returns to A08.                                                                                    |
+| Back         | A back button in the header returns to Settings (A05).                                                                         |
 | Cards        | 2-column grid of cards. A product card opens ProductDetailsScreen(A03). A collection card opens CollectionScreen(A06). |
 
 **Layout notes:**
 - Same header style as before: the number of products (for the selected category) in small text above "INVENTORY", with the show-all toggle on the right, plus the back button since it's now a pushed screen.
 - Pull down to reload the products from Firestore.
-- **Temporary:** with no products in Firestore yet, it says "No products yet" and offers **Load sample data**, which copies the sample categories, collections and products into Firestore (with their sample ids, so the sample orders and events still find them). It will be removed once the store has entered its own products.
+- With no products yet, it says "No products yet" and to tap + to add a category, then its collections and products.
 - Cards show the picture, the name, and a short line underneath: the selling price for products, the number of products for collections.
 - Until real images exist, cards show a placeholder icon chosen by product type.
 - In grouped mode, products without a collection (e.g. accessories) show as normal product cards after the collection cards.
 
 ### A06 - CollectionScreen
-**Purpose:** Show the products of a single collection, in the same 2-column grid as A02.
+**Purpose:** Show the products of a single collection, in the same 2-column grid as A02, and edit the collection.
 
-| Element | Action                                        |
-| ------- | --------------------------------------------- |
-| Cards   | Pressing a product opens ProductDetailsScreen(A03). |
-| Back    | Takes you back to A02.                        |
+| Element    | Action                                        |
+| ---------- | --------------------------------------------- |
+| App bar    | The collection's name, with its release date underneath when it has one. |
+| Edit (✎)   | Opens the collection dialog: name, release date, or delete when no product uses it. Deleting it returns to A02. |
+| AddButton  | Opens A04 blank with this collection's category and the collection already chosen. |
+| Cards      | Pressing a product opens ProductDetailsScreen(A03). |
+| Back       | Takes you back to A02.                        |
+
+**Category and collection dialogs** (shared by A02 and A06, in `lib/widgets/catalog_dialogs.dart`):
+- **Category:** Name\*. Delete is only offered when no collection or product uses it; otherwise it says what still does ("Can't delete: 2 collections and 3 products still use this category.").
+- **Collection:** Category\* (only asked when adding from "All"), Name\* and Release date (can be cleared). The release date is what ends the tournament reserve window (see §6 Rules). Delete is only offered when no product uses it.
+- Saves and deletes go to Firestore, with a spinner and an error line in the dialog if they fail, like A12.
 
 ---
 
 ### A03 - ProductDetailsScreen
-**Purpose:** View product details such as sold units, units on order and the amount that must be kept for tournaments.
+**Purpose:** View product details such as units on order and the amount that must be kept for tournaments.
 
 **Sketch:**
 ![[ProductDetailScreen.jpg]]
@@ -183,7 +202,7 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 - A full-width image at the top (300 px tall), with a placeholder until real images exist. There is no app bar: a round back button floats over the top-left corner of the image.
 - The category name is shown in small coloured text above the full product name.
 - The fields are shown in three groups:
-  - **Needed for tournaments until** the end of the reserve window (see §6 Rules), **On order** (pending units across every order) and **Sales** (counted from the sales).
+  - **Needed for tournaments until** the end of the reserve window (see §6 Rules) and **On order** (pending units across every order).
   - Selling price and Distributor price.
   - Release date, Collection, Type and EAN.
 - The edit button is a round floating button with a pencil, at the bottom right.
@@ -229,32 +248,18 @@ Saves and deletes go to Firestore. Save shows a spinner while waiting, and if it
 
 ---
 
-### A05 - StatsScreen
-**Purpose:** A dashboard with several graphs showing information on events and products performance customizable. It will start with some default charts to avoid overscoping.
+### A05 - SettingsScreen
+**Purpose:** The third tab: the user's account, the store, and the store's lists. It replaced the Stats screen when the store decided to keep using SumUp for its sales stats.
 
-**Sketch:**
-![[StatsScreen.jpg]]
+**Layout:** no app bar, like A01 and A08. The store's name sits in small text above "SETTINGS". Below, cards with a small section title each:
+1. **Account:** "Guest" (or the email, once email accounts exist) and the role in the store (Owner or Staff), with **Sign out**. Signing out asks first; a guest is warned that the guest account can't be recovered and they'll need the store code again. It goes back to A14.
+2. **Store:** rows that open the store's lists:
+   - **Products** (A02), with the number of products and categories ("9 products · 5 categories"). Categories and collections are managed there.
+   - **Distributors** (A12), with the number of distributors.
+3. **About:** the app's version.
+4. **Temporary · Sample data:** **Load sample products**, **Load sample orders** and **Load sample events**, each only enabled while that part of the database is empty (it says "Already has data" otherwise). Orders and events use the sample product ids, so the products go first. This section will be removed once the store has entered its own data.
 
-**Design (agreed):**
-- **Header:** no app bar, like A01. The period's name sits in small text above "STATS", for example "November 2026".
-- **Period selector:** **Week / Month / Year**, defaulting to Month. It always shows the current period (this week from Monday, this month, this year).
-- **Fixed charts for now.** The dashboard isn't customizable yet, so the sketch's + button is left out. From top to bottom:
-  1. **Two cards side by side:**
-     - **Sales:** units sold, revenue, and profit underneath.
-     - **Best day:** the date with the most revenue in the period, with its revenue. It says "Today" when that's today.
-  2. **Revenue chart:** a line of revenue for this period (per day for Week and Month, per month for Year). A grey dashed line shows the previous period on the same axis to compare. The current line stops at today.
-  3. **Top products:** the 5 products with the most units sold in the period, as horizontal bars.
-  4. **Revenue by category:** a pie chart with a legend.
-- **Calculations:**
-  - Revenue = units × selling price.
-  - Profit = units × (selling price − distributor price).
-  - Both use the prices at the time of the sale.
-- **Package:** [`fl_chart`](https://pub.dev/packages/fl_chart) draws the charts.
-
-**Sample data:** until SumUp is connected (Phase 6), sales come from a generated list in `sample_data.dart`.
-- It covers every day from Jan 1, 2025 to today, with more sales on Fridays and weekends.
-- A product is only sold from its release date.
-- A03 counts sold units from these sales.
+The lists reload when coming back, so the counts stay right.
 
 ---
 
@@ -265,13 +270,10 @@ Saves and deletes go to Firestore. Save shows a spinner while waiting, and if it
 | ------------- | --------------------------------------------------------------------------------------- |
 | Order cards   | Newest first. Each shows the order title (or the distributor when it has none), the distributor, order and expected dates, a status label (Pending grey, Partial orange, Complete green), a progress bar and "X of Y units received · Z pending". Tapping one opens A09. |
 | Filter        | Narrows the list, see below.                                                            |
-| Products      | A button in the header opens the product list (A02). It took the place of the Orders button that A02 used to have. |
-| Distributors  | A truck button in the header opens A12.                                                |
-| Account       | A person button in the header shows who is signed in and has **Sign out** (back to A14). A guest is warned that a signed-out guest account can't be recovered. |
 | AddButton     | Opens A10 blank. With no distributors yet, a message offers to add one first.          |
 
 **Layout notes:**
-- No app bar, like A01 and A05. The header shows the number of orders shown (after the filter) in small text above "ORDERS", with the Products, Distributors and Account buttons on the right.
+- No app bar, like A01 and A05. The header shows the number of orders shown (after the filter) in small text above "ORDERS". Products, distributors and the account moved to Settings (A05).
 
 **Filter:** below the header, all orders are shown by default.
 - **Search box** ("Search products, titles or notes"): keeps orders whose title, notes or product names contain every typed word, ignoring case and accents, or that have a product whose EAN starts with the typed digits (from the third digit). "delta reign" shows every order with a Delta Reign product.
@@ -283,7 +285,7 @@ Saves and deletes go to Firestore. Save shows a spinner while waiting, and if it
 - **Clear** at the end of the row removes every filter and the search.
 - With a filter on, the header says "2 of 4 orders".
 - No results: "No orders match these filters" with a **Clear filters** button.
-- No orders at all: "No orders yet". **Temporary:** with an empty database it also offers **Load sample orders**.
+- No orders at all: "No orders yet".
 - Pull down to reload the orders from Firestore.
 - Filters stay while the app is open (also when switching tabs) and reset when it restarts.
 
@@ -339,7 +341,7 @@ Saves and deletes go to Firestore. Save shows a spinner while waiting, and if it
 
 I will mainly use a Firebase database for most the data saved on the app.
 **Auth:** Firebase Auth. For now only anonymous (guest) sign-in, which must be enabled in the console (Authentication → Sign-in method → Anonymous). It will grow into email accounts, each linked to its store, once new clients join.
-I also have plans to connect it to the SumUp API which is the one used by the store to manage sales and stock. The app only reads sales from it, for the stats.
+The store manages sales and stock in SumUp; the app doesn't connect to it.
 
 
 ## 5. Technical decisions
@@ -352,9 +354,9 @@ Based on the class project (receipts_app).
 | Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (`catalog.dart`, sample data), `lib/utils` (formatting, order and tournament calculations), `lib/repositories`, `lib/styles/app_styles.dart` |
 | Tests       | `test/stock_calculations_test.dart` covers order status and the units needed for tournaments; `test/ean_test.dart` covers EAN checking, normalising and prefix search. The calculations take the lists as parameters, so they work the same with Firebase. |
 | Styles      | Shared colours, text styles, separators and the app theme in `AppStyles` (see Colours below) |
-| Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts, `firebase_core`, `firebase_auth`, `cloud_firestore` |
+| Packages    | `table_calendar` for the A01 month grid, `firebase_core`, `firebase_auth`, `cloud_firestore` |
 | App ID      | `dev.ajproductions.storemanager` on iOS and Android (replaces the course's `cat.cifovirtual.*`) |
-| Firebase    | Project `store-manager-ajproductions`, Firestore in a Europe location, started in production mode. Rules are in `firestore.rules` (deployed with `firebase deploy --only firestore:rules`): for now any signed-in user can read and write `stores/…`; per-store rules come later. Set up with `flutterfire configure`, which generated `lib/firebase_options.dart` and the iOS/Android config files. The splash screen (A13) initialises Firebase. Free Spark plan until Cloud Functions are needed. |
+| Firebase    | Project `store-manager-ajproductions`, Firestore in a Europe location, started in production mode. Rules are in `firestore.rules` (deployed with `firebase deploy --only firestore:rules`): a user only reads and writes the data of a store they're a member of (see §6, Stores and members). Set up with `flutterfire configure`, which generated `lib/firebase_options.dart` and the iOS/Android config files. The splash screen (A13) initialises Firebase. Free Spark plan. |
 
 ### Colours
 Taken from the store's website ([elencuentro.infrecuentes.es](https://elencuentro.infrecuentes.es)).
@@ -365,11 +367,10 @@ Taken from the store's website ([elencuentro.infrecuentes.es](https://elencuentr
 | Red          | `#CA0013` | + buttons and the selected tab in the bottom bar                         |
 | Cream        | `#F4E9C9` | Page background                                                          |
 | Light cream  | `#FFF9E9` | Cards, sheets and dialogs                                                |
-| Orange       | `#EA8724` | Release events, charts                                                   |
-| Teal         | `#3F707C` | Other events, charts                                                     |
-| Light blue / Yellow | `#62C4F8` / `#C99A00` | Charts                                              |
+| Orange       | `#EA8724` | Release events                                                           |
+| Teal         | `#3F707C` | Other events                                                             |
 
-Status colours keep their meaning: red for errors and missing units, green for profit and complete orders, orange for partial orders.
+Status colours keep their meaning: red for errors and missing units, green for complete orders, orange for partial orders.
 
 ## 6. Data model
 - **Category** groups products: each game is a category, and so is **Accessories** (sleeves, playmats…). A **collection** is a set or expansion within a category.
@@ -384,21 +385,19 @@ Status colours keep their meaning: red for errors and missing units, green for p
 | `Product`    | id, name, categoryId, collectionId?, type, ean?, imageUrl?, releaseDate?, distributorPrice, sellingPrice. No stock.        |
 | `StoreEvent` | id, title, type, categoryId?, start, end?, allDay, repeatsWeekly, notes?, productId? (set on automatic release events), players?, reserve (list of `ReserveLine`) |
 | `ReserveLine` (inside StoreEvent) | productId, unitsPerPlayer                                                                         |
-| `Sale`       | id, productId, date, units, unitPrice, unitCost (prices at the time of the sale), sumupId? (set when read from SumUp)          |
 | `Distributor`| id, name, email?, phone?, notes?                                                                                               |
 | `Order`      | id, title?, distributorId, orderDate, expectedDate?, notes?, lines (list of `OrderLine`)                                               |
 | `OrderLine` (inside Order) | productId, orderedUnits, unitCost (what this distributor charges)                                                |
 | `Delivery`   | id, orderId, date, notes?, lines (list of `DeliveryLine`). An order can have several deliveries.                              |
 | `DeliveryLine` (inside Delivery) | productId, receivedUnits                                                                                   |
 
-Firestore collections under `stores/{storeId}/`: `categories`, `collections`, `products`, `events`, `sales`, `distributors`, `orders`, `deliveries`. Lines are stored inside their order, delivery or event, not as separate collections.
+Firestore collections under `stores/{storeId}/`: `categories`, `collections`, `products`, `events`, `distributors`, `orders`, `deliveries`. Lines are stored inside their order, delivery or event, not as separate collections.
 
 ### Rules
-- **Stock is not tracked.** The store manages it in SumUp. Deliveries and sales don't change anything on the product.
+- **Stock and sales are not tracked.** The store manages them in SumUp. Deliveries don't change anything on the product but its distributor price.
 - **EAN** is optional and unique: two products can't share one. It's how the A10 search finds a product by code.
   - It's the number printed under the barcode. 8, 12 (UPC-A, used by US products) or 13 digits are accepted, and the last digit must be a valid check digit, which catches typos.
   - Spaces and dashes are removed when saving, and a 12-digit code is stored with a leading 0 as 13 digits, so both forms of the same code match.
-- **Sold units** are no longer stored: they are the sum of the product's sales.
 - **Distributor price** on the product is the latest cost. The real cost of each order is on its order line, so the same product can come from different distributors at different prices. A product has no default distributor. When a delivery is saved, the received products take that order's cost as their distributor price.
 - **Orders:**
   - **Received** = sum of the delivery lines for that product in that order.
@@ -412,8 +411,32 @@ Firestore collections under `stores/{storeId}/`: `categories`, `collections`, `p
   - If that category has no upcoming collection date, it covers the next 4 weeks.
   - It's only a number of packs to keep aside. It isn't compared with stock, and there's no warning for overselling.
 
+### Stores and members
+Each user belongs to one store, which they join with the store's code (A15). Roles are stored from the start so they can be used later.
+
+| Document | Fields | Who writes it |
+| -------- | ------ | ------------- |
+| `joinCodes/{code}` | storeId | By hand in the console. Can only be read by asking for the exact code, never listed. |
+| `stores/{storeId}` | name | By hand in the console. Readable by the store's members. |
+| `stores/{storeId}/members/{userId}` | role (`owner` or `staff`), joinCode, joinedAt | The user, when joining: only for themselves, only as `staff`, only with a code that belongs to this store. `owner` is set by hand in the console. |
+| `users/{userId}` | storeId | The user: only their own, and only for a store they've joined. |
+
+**Rules** (`firestore.rules`):
+- A store's data (`stores/{storeId}/{collection}/…`) can be read and written by its members, whatever their role, for now.
+- An `isOwner` check is ready in the rules for when owners get extra powers (managing members, giving roles…).
+- Everything else is denied.
+
+**Setting up a store** (by hand until there's a sign-up flow):
+1. Create `stores/{storeId}` with `name`.
+2. Create `joinCodes/{CODE}` with `storeId`.
+3. Give the code to the store's staff.
+
+To make someone an owner, change their `role` in `stores/{storeId}/members/{userId}`.
+
+The app keeps the user's membership in `StoreSession` (`lib/data/store_session.dart`), through `MembershipRepository` / `FirebaseMembershipRepository`.
+
 ### Repositories
-Following the class project (receptari): one abstract class per kind of data and a Firebase version of it, in `lib/repositories`. Each reads and writes `stores/{storeId}/…`; `storeId` is fixed to `el-encuentro` until stores have real accounts.
+Following the class project (receptari): one abstract class per kind of data and a Firebase version of it, in `lib/repositories`. Each reads and writes `stores/{storeId}/…`, where `storeId` is the signed-in user's store (`StoreSession`, loaded by A13).
 
 | Repository | Firebase version | Data |
 | ---------- | ---------------- | ---- |
@@ -431,6 +454,6 @@ Documents use the item's id as their id and its `toJson()` as their data.
 
 Forms that write (A04, A07, A10, A11, the A12 dialog and the picker's Create product) show a spinner on their button while waiting. If the write fails, the form stays open with **Retry** (a SnackBar, or an error line in the A12 dialog).
 
-**Still sample data** (`lib/data/sample_data.dart`, generated when the app starts): sales, until SumUp is connected.
+**Sample data** (`lib/data/sample_data.dart`) is only used by the temporary loader below; the app reads everything from Firestore.
 
-**Temporary sample-data buttons** (`lib/data/sample_data_loader.dart`): with an empty database, A02 offers **Load sample data** (catalog), A08 **Load sample orders** (distributors, orders and deliveries) and the A01 add menu **Load sample events**. They keep the sample ids so everything still links up, and will be removed once the store has entered its own data.
+**Temporary sample-data buttons** (`lib/data/sample_data_loader.dart`), all in Settings (A05): **Load sample products** (categories, collections and products), **Load sample orders** (distributors, orders and deliveries) and **Load sample events**, each enabled only while that part is empty. They keep the sample ids so everything still links up, and will be removed once the store has entered its own data.

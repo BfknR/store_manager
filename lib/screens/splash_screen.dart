@@ -2,16 +2,20 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import '../data/app_info.dart';
 import '../data/catalog.dart';
 import '../data/events.dart';
 import '../data/purchases.dart';
+import '../data/store_session.dart';
 import '../firebase_options.dart';
 import '../styles/app_styles.dart';
 import 'home_screen.dart';
+import 'join_store_screen.dart';
 import 'sign_in_screen.dart';
 
 /// A13 - SplashScreen: starts Firebase, then, if someone is signed in,
-/// loads the store's products, orders and events and opens the app; if not, opens the
+/// finds their store (or asks for the store code), loads the store's
+/// products, orders and events and opens the app; if not, opens the
 /// sign-in screen. Based on the class project. The sign-in screen comes
 /// back here after signing in, so the loading happens in one place.
 class SplashScreen extends StatefulWidget {
@@ -51,6 +55,19 @@ class _SplashScreenState extends State<SplashScreen> {
       open(SignInScreen());
       return;
     }
+    status = "Finding your store...";
+    setState(() {});
+    try {
+      if (!await StoreSession.load()) {
+        open(JoinStoreScreen());
+        return;
+      }
+    } catch (e) {
+      debugPrint("Store not found: $e");
+      showFailure("Couldn't find your store");
+      return;
+    }
+    if (!mounted) return;
     status = "Loading the store's data...";
     setState(() {});
     try {
@@ -89,7 +106,7 @@ class _SplashScreenState extends State<SplashScreen> {
             Icon(Icons.style, size: 128, color: AppStyles.background),
             AppStyles.smallSeparator,
             Text("Store Manager", style: AppStyles.mainTitle),
-            Text("1.0.0", style: TextStyle(color: AppStyles.background)),
+            Text(appVersion, style: TextStyle(color: AppStyles.background)),
             AppStyles.bigSeparator,
             Text(status, style: TextStyle(color: Colors.white, fontSize: 16)),
             if (failed) ...[

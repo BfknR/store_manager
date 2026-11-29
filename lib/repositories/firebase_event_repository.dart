@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show CollectionReference;
+
 import '../models/store_event.dart';
 import 'event_repository.dart';
 import 'store_path.dart';
@@ -5,7 +7,8 @@ import 'store_path.dart';
 /// Events in `stores/{storeId}/events`, keyed by their id. A weekly event
 /// is one document with its first date; the app works out the repeats.
 class FirebaseEventRepository extends EventRepository {
-  final events = storeCollection("events");
+  CollectionReference<Map<String, dynamic>> get events =>
+      storeCollection("events");
 
   @override
   Future<List<StoreEvent>> getEvents() async {

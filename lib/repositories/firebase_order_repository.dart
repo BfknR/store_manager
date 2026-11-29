@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show CollectionReference;
+
 import '../models/delivery.dart';
 import '../models/order.dart';
 import 'order_repository.dart';
@@ -7,8 +9,10 @@ import 'store_path.dart';
 /// `stores/{storeId}/deliveries`, keyed by their id. Order and delivery
 /// lines are stored inside their document, not as separate collections.
 class FirebaseOrderRepository extends OrderRepository {
-  final orders = storeCollection("orders");
-  final deliveries = storeCollection("deliveries");
+  CollectionReference<Map<String, dynamic>> get orders =>
+      storeCollection("orders");
+  CollectionReference<Map<String, dynamic>> get deliveries =>
+      storeCollection("deliveries");
 
   @override
   Future<List<Order>> getOrders() async {

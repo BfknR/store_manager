@@ -113,7 +113,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 leading: Icon(Icons.inventory_2_outlined),
                 title: Text(formatLongDate(delivery.date)),
                 subtitle: Text(
-                  "${delivery.receivedUnits} units"
+                  "${delivery.receivedUnits} ${delivery.receivedUnits == 1 ? "unit" : "units"}"
                   "${delivery.notes == null ? "" : " · ${delivery.notes}"}",
                 ),
                 trailing: Icon(Icons.chevron_right),

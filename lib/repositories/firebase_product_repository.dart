@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show CollectionReference;
+
 import '../models/product.dart';
 import 'product_repository.dart';
 import 'store_path.dart';
@@ -5,7 +7,8 @@ import 'store_path.dart';
 /// Products in `stores/{storeId}/products`, one document per product,
 /// keyed by its id.
 class FirebaseProductRepository extends ProductRepository {
-  final products = storeCollection("products");
+  CollectionReference<Map<String, dynamic>> get products =>
+      storeCollection("products");
 
   @override
   Future<List<Product>> getProducts() async {

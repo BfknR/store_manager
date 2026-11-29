@@ -1,13 +1,74 @@
 rules_version = '2';
 
-// Store Manager - Firestore security rules.
-// Temporary (Phase 8, step 2): any signed-in user, guests included, can
-// read and write the stores' data. Step 5 limits each user to their own
-// store. Everything outside stores/ stays closed.
+// Store Manager - Firestore security rules (design doc §6, Stores and
+// members). A user only sees and changes the data of a store they're a
+// member of. They become a member by entering the store's code once.
+// Anything not allowed below is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /stores/{storeId}/{document=**} {
-      allow read, write: if request.auth != null;
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function memberDoc(storeId) {
+      return /databases/$(database)/documents/stores/$(storeId)/members/$(request.auth.uid);
+    }
+
+    function isMember(storeId) {
+      return signedIn() && exists(memberDoc(storeId));
+    }
+
+    // Kept for later: owners may get extra powers (manage members, delete
+    // the store...). Not used by any rule yet.
+    function isOwner(storeId) {
+      return isMember(storeId) && get(memberDoc(storeId)).data.role == 'owner';
+    }
+
+    // joinCodes/{code} -> { storeId }. Can be read only by asking for the
+    // exact code, never listed, so codes can't be discovered. Created by
+    // hand in the Firebase console.
+    match /joinCodes/{code} {
+      allow get: if signedIn();
+      allow list, write: if false;
+    }
+
+    // users/{userId} -> { storeId }: which store the app opens. A user can
+    // only write their own, and only point it at a store they've joined
+    // (the membership may be created in the same batch).
+    match /users/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['storeId'])
+        && existsAfter(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/members/$(userId));
+      allow delete: if false;
+    }
+
+    match /stores/{storeId} {
+      // The store document ({ name }) is created by hand in the console.
+      allow get: if isMember(storeId);
+      allow list, write: if false;
+
+      // members/{userId} -> { role, joinCode, joinedAt }. A user can join
+      // only as themselves, only as staff, and only with a code that
+      // belongs to this store. Owners are set by hand in the console.
+      match /members/{userId} {
+        allow get: if signedIn() && request.auth.uid == userId;
+        allow create: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['role', 'joinCode', 'joinedAt'])
+          && request.resource.data.role == 'staff'
+          && exists(/databases/$(database)/documents/joinCodes/$(request.resource.data.joinCode))
+          && get(/databases/$(database)/documents/joinCodes/$(request.resource.data.joinCode)).data.storeId == storeId;
+        allow list, update, delete: if false;
+      }
+
+      // The store's data (categories, products, orders, events...): any
+      // member can read and write it, for now.
+      match /{collection}/{docId} {
+        allow read, write: if collection != 'members' && isMember(storeId);
+      }
     }
   }
 }

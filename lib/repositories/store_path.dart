@@ -1,13 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// Every store keeps its data under `stores/{storeId}/` (design doc §6).
-/// Fixed for now; it will come from the signed-in user once stores have
-/// real accounts.
-const String currentStoreId = "el-encuentro";
+import '../data/store_session.dart';
 
-/// `stores/{currentStoreId}/{name}`.
+/// Every store keeps its data under `stores/{storeId}/` (design doc §6).
+/// The store is the signed-in user's, from [StoreSession].
 CollectionReference<Map<String, dynamic>> storeCollection(String name) =>
     FirebaseFirestore.instance
         .collection("stores")
-        .doc(currentStoreId)
+        .doc(StoreSession.storeId)
         .collection(name);

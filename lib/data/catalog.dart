@@ -49,6 +49,42 @@ class Catalog {
     products.sort((a, b) => a.name.compareTo(b.name));
   }
 
+  /// Saves [category] in Firestore, then in this copy.
+  static Future<void> saveCategory(ProductCategory category) async {
+    await catalogRepository.saveCategory(category);
+    final index = categories.indexWhere((c) => c.id == category.id);
+    if (index == -1) {
+      categories.add(category);
+    } else {
+      categories[index] = category;
+    }
+    categories.sort((a, b) => a.name.compareTo(b.name));
+  }
+
+  /// Only offered when nothing uses it ([categoryInUse]).
+  static Future<void> deleteCategory(String id) async {
+    await catalogRepository.deleteCategory(id);
+    categories.removeWhere((c) => c.id == id);
+  }
+
+  /// Saves [collection] in Firestore, then in this copy.
+  static Future<void> saveCollection(Collection collection) async {
+    await catalogRepository.saveCollection(collection);
+    final index = collections.indexWhere((c) => c.id == collection.id);
+    if (index == -1) {
+      collections.add(collection);
+    } else {
+      collections[index] = collection;
+    }
+    collections.sort((a, b) => a.name.compareTo(b.name));
+  }
+
+  /// Only offered when no product uses it ([collectionInUse]).
+  static Future<void> deleteCollection(String id) async {
+    await catalogRepository.deleteCollection(id);
+    collections.removeWhere((c) => c.id == id);
+  }
+
   /// Deletes the product in Firestore, then in this copy.
   static Future<void> deleteProduct(String id) async {
     await productRepository.deleteProduct(id);
@@ -84,4 +120,27 @@ Product? productByEan(String ean, {String? exceptId}) {
     if (product.ean == ean && product.id != exceptId) return product;
   }
   return null;
+}
+
+/// What still uses a category, for the delete check in A16 ("2
+/// collections and 5 products"), or null if nothing does.
+String? categoryInUse(String id) {
+  final collections = Catalog.collections.where((c) => c.categoryId == id);
+  final products = Catalog.products.where((p) => p.categoryId == id);
+  return describeUses(collections.length, products.length);
+}
+
+/// What still uses a collection, or null if no product does.
+String? collectionInUse(String id) {
+  final products = Catalog.products.where((p) => p.collectionId == id);
+  return describeUses(0, products.length);
+}
+
+String? describeUses(int collections, int products) {
+  final parts = [
+    if (collections > 0)
+      collections == 1 ? "1 collection" : "$collections collections",
+    if (products > 0) products == 1 ? "1 product" : "$products products",
+  ];
+  return parts.isEmpty ? null : parts.join(" and ");
 }

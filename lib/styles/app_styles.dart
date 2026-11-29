@@ -16,11 +16,9 @@ class AppStyles {
   /// Lighter cream for cards and sheets.
   static const Color card = Color(0xFFFFF9E9);
 
-  /// Other website accents, used for events and charts.
+  /// Other website accents, used for events.
   static const Color orange = Color(0xFFEA8724);
   static const Color teal = Color(0xFF3F707C);
-  static const Color lightBlue = Color(0xFF62C4F8);
-  static const Color yellow = Color(0xFFC99A00);
 
   /// App theme built from the website colours.
   static ThemeData get theme {
@@ -121,16 +119,6 @@ class AppStyles {
         return Colors.blueGrey;
     }
   }
-
-  /// Colours for chart series (one per category in the pie chart).
-  static final List<Color> chartColors = [
-    primary,
-    accent,
-    orange,
-    teal,
-    lightBlue,
-    yellow,
-  ];
 
   static final Widget tinySeparator = SizedBox(height: 4, width: 4);
   static final Widget smallSeparator = SizedBox(height: 8, width: 8);

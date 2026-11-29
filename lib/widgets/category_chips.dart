@@ -10,22 +10,39 @@ class CategoryChips extends StatelessWidget {
     required this.categories,
     required this.selectedCategoryId,
     required this.onSelected,
+    this.trailing,
   });
 
   final List<ProductCategory> categories;
   final String? selectedCategoryId;
   final Function(String?) onSelected;
 
+  /// Pinned to the right of the scrolling chips, so it's always visible
+  /// (A02's edit button for the selected category).
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 56,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(
         children: [
-          _chip("All", null),
-          for (final category in categories) _chip(category.name, category.id),
+          Expanded(
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              children: [
+                _chip("All", null),
+                for (final category in categories)
+                  _chip(category.name, category.id),
+              ],
+            ),
+          ),
+          if (trailing != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: trailing,
+            ),
         ],
       ),
     );

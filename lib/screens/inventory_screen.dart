@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
-import '../data/sample_data_loader.dart';
 import '../styles/app_styles.dart';
 import '../models/collection.dart';
 import '../models/product.dart';
+import '../widgets/catalog_dialogs.dart';
 import '../widgets/category_chips.dart';
 import '../widgets/inventory_card.dart';
 import '../widgets/product_grid.dart';
@@ -13,7 +13,7 @@ import 'product_details_screen.dart';
 import 'product_editing_screen.dart';
 
 /// A02 - InventoryScreen: products by category, grouped by collection or all.
-/// Opened from the Products button in the A08 header.
+/// Opened from Settings (A05).
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
 
@@ -80,23 +80,65 @@ class _InventoryScreenState extends State<InventoryScreen> {
     if (mounted) setState(() {});
   }
 
-  bool loadingSample = false;
-
-  // TEMPORARY (see sample_data_loader.dart).
-  Future<void> loadSample() async {
-    loadingSample = true;
-    setState(() {});
-    try {
-      await loadSampleCatalog();
-    } catch (e) {
-      debugPrint("Sample data not loaded: $e");
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Couldn't load the sample data")),
+  /// The + menu: a product, a collection or a category. The selected
+  /// category chip fills in the category.
+  Future<void> openAddMenu() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.inventory_2_outlined),
+              title: Text("Add product"),
+              onTap: () => Navigator.pop(context, "product"),
+            ),
+            ListTile(
+              leading: Icon(Icons.collections_bookmark_outlined),
+              title: Text("Add collection"),
+              subtitle: Text("A set or expansion of a game"),
+              onTap: () => Navigator.pop(context, "collection"),
+            ),
+            ListTile(
+              leading: Icon(Icons.label_outline),
+              title: Text("Add category"),
+              subtitle: Text("A game, or Accessories"),
+              onTap: () => Navigator.pop(context, "category"),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case "product":
+        await openNewProduct();
+      case "collection":
+        await showDialog(
+          context: context,
+          builder: (context) =>
+              CollectionFormDialog(categoryId: selectedCategoryId),
         );
-      }
+      case "category":
+        await showDialog(
+          context: context,
+          builder: (context) => CategoryFormDialog(),
+        );
     }
-    loadingSample = false;
+    if (mounted) setState(() {});
+  }
+
+  /// Rename or delete the selected category (the chip's edit button).
+  Future<void> editSelectedCategory() async {
+    final category = categoryById(selectedCategoryId!);
+    if (category == null) return;
+    final result = await showDialog(
+      context: context,
+      builder: (context) => CategoryFormDialog(category: category),
+    );
+    if (result == CategoryFormDialog.deleted) selectedCategoryId = null;
     if (mounted) setState(() {});
   }
 
@@ -126,6 +168,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 selectedCategoryId = categoryId;
                 setState(() {});
               },
+              trailing: selectedCategoryId == null
+                  ? null
+                  : IconButton(
+                      tooltip: "Edit category",
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(Icons.edit_outlined, size: 20),
+                      onPressed: editSelectedCategory,
+                    ),
             ),
             Expanded(
               child: Catalog.isEmpty
@@ -139,8 +189,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: "Add product",
-        onPressed: openNewProduct,
+        tooltip: "Add",
+        onPressed: openAddMenu,
         child: Icon(Icons.add),
       ),
     );
@@ -195,8 +245,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  /// Nothing in Firestore yet. The sample-data button is temporary, so
-  /// there's something to work with until the store enters its products.
+  /// Nothing in Firestore yet.
   Widget buildEmptyCatalog() {
     return Center(
       child: Padding(
@@ -207,20 +256,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
             Text("No products yet", style: AppStyles.sectionTitle),
             AppStyles.smallSeparator,
             Text(
-              "Add them with +, or load the sample products to try the app.",
+              "Tap + to add a category (a game, or Accessories), then its "
+              "collections and products.",
               textAlign: TextAlign.center,
-            ),
-            AppStyles.mediumSeparator,
-            OutlinedButton.icon(
-              onPressed: loadingSample ? null : loadSample,
-              icon: loadingSample
-                  ? SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(Icons.download),
-              label: Text("LOAD SAMPLE DATA"),
             ),
           ],
         ),

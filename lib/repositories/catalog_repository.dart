@@ -7,4 +7,6 @@ abstract class CatalogRepository {
   Future<List<Collection>> getCollections();
   Future<void> saveCategory(ProductCategory category);
   Future<void> saveCollection(Collection collection);
+  Future<void> deleteCategory(String id);
+  Future<void> deleteCollection(String id);
 }
