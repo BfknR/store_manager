@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "949992408407",
+    "project_id": "store-manager-ajproductions",
+    "storage_bucket": "store-manager-ajproductions.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:949992408407:android:3556d1e360b79d800eea12",
+        "android_client_info": {
+          "package_name": "dev.ajproductions.storemanager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACFbPSdVcQ7_DdzPkEtK-_3yDxmJnk1cs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

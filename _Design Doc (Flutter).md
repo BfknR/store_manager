@@ -331,7 +331,9 @@ Based on the class project (receipts_app).
 | Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (sample data), `lib/utils` (formatting, order and tournament calculations), `lib/repositories`, `lib/styles/app_styles.dart` |
 | Tests       | `test/stock_calculations_test.dart` covers order status and the units needed for tournaments; `test/ean_test.dart` covers EAN checking, normalising and prefix search. The calculations take the lists as parameters, so they work the same with Firebase. |
 | Styles      | Shared colours, text styles, separators and the app theme in `AppStyles` (see Colours below) |
-| Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts |
+| Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts, `firebase_core` |
+| App ID      | `dev.ajproductions.storemanager` on iOS and Android (replaces the course's `cat.cifovirtual.*`) |
+| Firebase    | Project `store-manager-ajproductions`, Firestore in a Europe location, started in production mode (everything blocked until our rules in 8.3). Set up with `flutterfire configure`, which generated `lib/firebase_options.dart` and the iOS/Android config files. `main()` initialises Firebase before the app starts. Free Spark plan until Cloud Functions are needed. |
 
 ### Colours
 Taken from the store's website ([elencuentro.infrecuentes.es](https://elencuentro.infrecuentes.es)).

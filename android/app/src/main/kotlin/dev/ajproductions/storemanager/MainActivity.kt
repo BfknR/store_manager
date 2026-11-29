@@ -1,4 +1,4 @@
-package cat.cifovirtual.store_manager
+package dev.ajproductions.storemanager
 
 import io.flutter.embedding.android.FlutterActivity
 

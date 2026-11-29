@@ -8,7 +8,7 @@
 PRODUCT_NAME = store_manager
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = cat.cifovirtual.storeManager
+PRODUCT_BUNDLE_IDENTIFIER = dev.ajproductions.storemanager
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 cat.cifovirtual. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 dev.ajproductions. All rights reserved.
