@@ -323,7 +323,7 @@ Based on the class project (receipts_app).
 | Navigation  | `Navigator` (push/pop) for detail screens. Bottom bar handled by `HomeScreen` with `IndexedStack` |
 | State       | `setState`                                                                                   |
 | Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (sample data), `lib/utils` (formatting, order and tournament calculations), `lib/repositories`, `lib/styles/app_styles.dart` |
-| Tests       | `test/stock_calculations_test.dart` covers order status and the units needed for tournaments. The calculations take the lists as parameters, so they work the same with Firebase. |
+| Tests       | `test/stock_calculations_test.dart` covers order status and the units needed for tournaments; `test/ean_test.dart` covers EAN checking, normalising and prefix search. The calculations take the lists as parameters, so they work the same with Firebase. |
 | Styles      | Shared colours, text styles, separators and the app theme in `AppStyles` (see Colours below) |
 | Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts |
 

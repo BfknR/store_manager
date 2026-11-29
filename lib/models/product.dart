@@ -8,6 +8,10 @@ class Product {
 
   /// Booster, Display, Deck, Bundle, Accessory…
   final String type;
+
+  /// The number under the barcode, stored as 8 or 13 digits (see
+  /// utils/ean.dart). Optional, but no two products share one.
+  final String? ean;
   final String? imageUrl;
   final DateTime? releaseDate;
   final double distributorPrice;
@@ -19,6 +23,7 @@ class Product {
     required this.categoryId,
     this.collectionId,
     required this.type,
+    this.ean,
     this.imageUrl,
     this.releaseDate,
     required this.distributorPrice,
@@ -32,6 +37,7 @@ class Product {
     categoryId: categoryId,
     collectionId: collectionId,
     type: type,
+    ean: ean,
     imageUrl: imageUrl,
     releaseDate: releaseDate,
     distributorPrice: newDistributorPrice,
@@ -44,6 +50,7 @@ class Product {
     categoryId: json["categoryId"],
     collectionId: json["collectionId"],
     type: json["type"],
+    ean: json["ean"],
     imageUrl: json["imageUrl"],
     releaseDate: json["releaseDate"] == null
         ? null
@@ -58,6 +65,7 @@ class Product {
     "categoryId": categoryId,
     "collectionId": collectionId,
     "type": type,
+    "ean": ean,
     "imageUrl": imageUrl,
     "releaseDate": releaseDate?.toIso8601String(),
     "distributorPrice": distributorPrice,

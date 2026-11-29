@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../models/product.dart';
 import '../styles/app_styles.dart';
+import '../utils/ean.dart';
 import '../utils/number_format.dart';
 import '../widgets/image_placeholder.dart';
 
@@ -37,6 +38,7 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
   late DateTime? releaseDate = original?.releaseDate;
 
   late final nameController = TextEditingController(text: original?.name);
+  late final eanController = TextEditingController(text: original?.ean);
   late final sellingPriceController = TextEditingController(
     text: original?.sellingPrice.toStringAsFixed(2),
   );
@@ -56,6 +58,7 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
   @override
   void dispose() {
     nameController.dispose();
+    eanController.dispose();
     sellingPriceController.dispose();
     distributorPriceController.dispose();
     super.dispose();
@@ -66,6 +69,7 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
     "collectionId": collectionId,
     "type": type,
     "name": nameController.text.trim(),
+    "ean": normalizeEan(eanController.text),
     "sellingPrice": parsePrice(sellingPriceController.text),
     "distributorPrice": parsePrice(distributorPriceController.text),
     "releaseDate": releaseDate,
@@ -84,6 +88,16 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
     return null;
   }
 
+  /// Format and check digit first, then that no other product has it.
+  String? validateEan(String? text) {
+    final error = eanError(text ?? "");
+    if (error != null) return error;
+    final ean = normalizeEan(text ?? "");
+    if (ean.isEmpty) return null;
+    final other = productByEan(ean, exceptId: original?.id);
+    return other == null ? null : "Already used by ${other.name}";
+  }
+
   // ---------- Actions ----------
 
   void save() {
@@ -94,6 +108,9 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
       categoryId: categoryId!,
       collectionId: collectionId,
       type: type!,
+      ean: normalizeEan(eanController.text).isEmpty
+          ? null
+          : normalizeEan(eanController.text),
       imageUrl: original?.imageUrl,
       releaseDate: releaseDate,
       sellingPrice: parsePrice(sellingPriceController.text)!,
@@ -329,6 +346,18 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
         textCapitalization: TextCapitalization.sentences,
         validator: (value) =>
             value == null || value.trim().isEmpty ? "Required" : null,
+        onChanged: (_) => setState(() {}),
+      ),
+      AppStyles.mediumSeparator,
+      TextFormField(
+        controller: eanController,
+        decoration: InputDecoration(
+          labelText: "EAN",
+          hintText: "The number under the barcode",
+        ),
+        keyboardType: TextInputType.number,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        validator: validateEan,
         onChanged: (_) => setState(() {}),
       ),
     ];

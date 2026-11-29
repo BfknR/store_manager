@@ -56,6 +56,7 @@ final List<Collection> sampleCollections = [
 final List<Product> sampleProducts = [
   Product(
     id: "p1",
+    ean: "8427001000013",
     name: "Echoes of the Rift - Play Booster",
     categoryId: "mtg",
     collectionId: "mtg-1",
@@ -66,6 +67,7 @@ final List<Product> sampleProducts = [
   ),
   Product(
     id: "p2",
+    ean: "8427001000020",
     name: "Echoes of the Rift - Play Booster Display",
     categoryId: "mtg",
     collectionId: "mtg-1",
@@ -76,6 +78,7 @@ final List<Product> sampleProducts = [
   ),
   Product(
     id: "p3",
+    ean: "8427001000037",
     name: "Crown of Embers - Prerelease Pack",
     categoryId: "mtg",
     collectionId: "mtg-2",
@@ -86,6 +89,7 @@ final List<Product> sampleProducts = [
   ),
   Product(
     id: "p4",
+    ean: "8427001000044",
     name: "Stellar Tides - Booster",
     categoryId: "pkm",
     collectionId: "pkm-1",
@@ -96,6 +100,7 @@ final List<Product> sampleProducts = [
   ),
   Product(
     id: "p5",
+    ean: "8427001000051",
     name: "Stellar Tides - Elite Trainer Box",
     categoryId: "pkm",
     collectionId: "pkm-1",
@@ -106,6 +111,7 @@ final List<Product> sampleProducts = [
   ),
   Product(
     id: "p6",
+    ean: "8427001000068",
     name: "Grand Voyage - Booster",
     categoryId: "op",
     collectionId: "op-1",
@@ -116,6 +122,7 @@ final List<Product> sampleProducts = [
   ),
   Product(
     id: "p7",
+    ean: "8427001000075",
     name: "Grand Voyage - Starter Deck",
     categoryId: "op",
     collectionId: "op-1",
@@ -126,6 +133,7 @@ final List<Product> sampleProducts = [
   ),
   Product(
     id: "p8",
+    ean: "8427001000082",
     name: "Whispering Woods - Booster",
     categoryId: "lor",
     collectionId: "lor-1",
@@ -385,6 +393,15 @@ List<Sale> salesBetween(DateTime from, DateTime to) => [
   for (final sale in sampleSales)
     if (!sale.date.isBefore(from) && sale.date.isBefore(to)) sale,
 ];
+
+/// The product with this EAN (stored form), other than [exceptId].
+/// Used to stop two products sharing an EAN.
+Product? productByEan(String ean, {String? exceptId}) {
+  for (final product in sampleProducts) {
+    if (product.ean == ean && product.id != exceptId) return product;
+  }
+  return null;
+}
 
 Product? productById(String id) {
   for (final product in sampleProducts) {

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../data/sample_data.dart';
 import '../models/product.dart';
+import '../utils/ean.dart';
 import 'image_placeholder.dart';
 
-/// Bottom sheet to choose a product, with a search box.
+/// Bottom sheet to choose a product, with a search box that matches the
+/// name, the category or the start of the EAN.
 /// Products in [excludeIds] (already added) are left out.
 class ProductPicker extends StatefulWidget {
   const ProductPicker({super.key, this.excludeIds = const {}});
@@ -35,11 +37,12 @@ class _ProductPickerState extends State<ProductPicker> {
   String search = "";
 
   /// Searches the product name and its category ("lorcana" finds every
-  /// Lorcana product).
+  /// Lorcana product), and the EAN from its third digit ("842…").
   bool matches(Product product, String query) {
     final category = categoryById(product.categoryId)?.name ?? "";
     return product.name.toLowerCase().contains(query) ||
-        category.toLowerCase().contains(query);
+        category.toLowerCase().contains(query) ||
+        eanStartsWith(product.ean, query);
   }
 
   @override
@@ -58,7 +61,7 @@ class _ProductPickerState extends State<ProductPicker> {
           child: TextField(
             autofocus: false,
             decoration: InputDecoration(
-              hintText: "Search by name or category",
+              hintText: "Search by name, category or EAN",
               prefixIcon: Icon(Icons.search),
               border: OutlineInputBorder(),
               isDense: true,
@@ -80,7 +83,10 @@ class _ProductPickerState extends State<ProductPicker> {
                       leading: Icon(ImagePlaceholder.iconForType(product.type)),
                       title: Text(product.name),
                       subtitle: Text(
-                        categoryById(product.categoryId)?.name ?? "",
+                        [
+                          categoryById(product.categoryId)?.name ?? "",
+                          ?product.ean,
+                        ].join(" · "),
                       ),
                       onTap: () => Navigator.pop(context, product),
                     );

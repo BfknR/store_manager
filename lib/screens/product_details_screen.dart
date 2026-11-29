@@ -112,6 +112,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 detailRow("Release date", formatDate(product.releaseDate)),
                 detailRow("Collection", collection?.name ?? "-"),
                 detailRow("Type", product.type),
+                detailRow("EAN", product.ean ?? "-"),
               ],
             ),
           ),
