@@ -419,6 +419,7 @@ final List<Distributor> sampleDistributors = [
 final List<Order> sampleOrders = [
   Order(
     id: "o1",
+    title: "First order of Echoes of the Rift",
     distributorId: "d1",
     orderDate: DateTime(2026, 9, 1),
     expectedDate: DateTime(2026, 9, 20),
@@ -449,6 +450,7 @@ final List<Order> sampleOrders = [
   ),
   Order(
     id: "o4",
+    title: "Crown of Embers prerelease",
     distributorId: "d1",
     orderDate: DateTime(2026, 11, 10),
     expectedDate: DateTime(2026, 11, 27),

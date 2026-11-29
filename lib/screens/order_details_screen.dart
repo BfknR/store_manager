@@ -56,6 +56,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     final colors = Theme.of(context).colorScheme;
     final deliveries = deliveriesOf(order.id);
     final status = orderStatus(order, deliveries);
+    final distributorName =
+        distributorById(order.distributorId)?.name ?? "Deleted distributor";
     return Scaffold(
       appBar: AppBar(
         title: Text("Order"),
@@ -74,8 +76,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             children: [
               Expanded(
                 child: Text(
-                  distributorById(order.distributorId)?.name ??
-                      "Deleted distributor",
+                  order.title ?? distributorName,
                   style: AppStyles.sectionTitle,
                 ),
               ),
@@ -87,6 +88,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             ],
           ),
           AppStyles.smallSeparator,
+          if (order.title != null) infoRow(Icons.store, distributorName),
           infoRow(Icons.event, "Ordered ${formatLongDate(order.orderDate)}"),
           if (order.expectedDate != null)
             infoRow(

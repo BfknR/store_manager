@@ -49,6 +49,7 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
       (sampleDistributors.length == 1 ? sampleDistributors.first.id : null);
   late DateTime orderDate = original?.orderDate ?? DateTime.now();
   late DateTime? expectedDate = original?.expectedDate;
+  late final titleController = TextEditingController(text: original?.title);
   late final notesController = TextEditingController(text: original?.notes);
   late final List<_LineDraft> lines = [
     for (final line in original?.lines ?? <OrderLine>[])
@@ -72,6 +73,7 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
 
   @override
   void dispose() {
+    titleController.dispose();
     notesController.dispose();
     for (final line in lines) {
       line.costController.dispose();
@@ -80,6 +82,7 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
   }
 
   Map<String, Object?> currentValues() => {
+    "title": titleController.text.trim(),
     "distributorId": distributorId,
     "orderDate": DateTime(orderDate.year, orderDate.month, orderDate.day),
     "expectedDate": expectedDate,
@@ -106,9 +109,11 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
       setState(() {});
       return;
     }
+    final title = titleController.text.trim();
     final notes = notesController.text.trim();
     final order = Order(
       id: original?.id ?? "o${DateTime.now().millisecondsSinceEpoch}",
+      title: title.isEmpty ? null : title,
       distributorId: distributorId!,
       orderDate: DateTime(orderDate.year, orderDate.month, orderDate.day),
       expectedDate: expectedDate,
@@ -304,6 +309,16 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
 
   List<Widget> buildOrderFields() {
     return [
+      TextFormField(
+        controller: titleController,
+        decoration: InputDecoration(
+          labelText: "Title",
+          hintText: "e.g. First order of Delta Reign",
+        ),
+        textCapitalization: TextCapitalization.sentences,
+        onChanged: (_) => setState(() {}),
+      ),
+      AppStyles.mediumSeparator,
       DropdownButtonFormField<String>(
         initialValue: distributorId,
         decoration: InputDecoration(labelText: "Distributor *"),

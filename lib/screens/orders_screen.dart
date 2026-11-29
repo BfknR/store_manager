@@ -143,7 +143,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 }
 
-/// One order: distributor, dates, status and how much has arrived.
+/// One order: title (or distributor), dates, status and how much has
+/// arrived. A titled order also shows its distributor.
 class OrderCard extends StatelessWidget {
   const OrderCard({super.key, required this.order, required this.onTap});
 
@@ -159,6 +160,8 @@ class OrderCard extends StatelessWidget {
     final ordered = order.orderedUnits;
     final received = ordered - pending;
     final statusColor = AppStyles.orderStatusColor(status);
+    final distributorName =
+        distributorById(order.distributorId)?.name ?? "Deleted distributor";
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -173,8 +176,7 @@ class OrderCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      distributorById(order.distributorId)?.name ??
-                          "Deleted distributor",
+                      order.title ?? distributorName,
                       style: AppStyles.cardTitle,
                     ),
                   ),
@@ -183,6 +185,7 @@ class OrderCard extends StatelessWidget {
                 ],
               ),
               AppStyles.tinySeparator,
+              if (order.title != null) Text(distributorName),
               Text(
                 "Ordered ${formatLongDate(order.orderDate)}"
                 "${order.expectedDate == null ? "" : " · Expected ${formatShortDate(order.expectedDate!)}"}",

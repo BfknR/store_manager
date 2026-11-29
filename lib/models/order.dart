@@ -29,6 +29,10 @@ class OrderLine {
 /// so the order keeps what the distributor didn't send.
 class Order {
   final String id;
+
+  /// Optional name to recognise the order, e.g. "First order of Delta
+  /// Reign". Without one, the order is shown by its distributor and date.
+  final String? title;
   final String distributorId;
   final DateTime orderDate;
   final DateTime? expectedDate;
@@ -37,6 +41,7 @@ class Order {
 
   Order({
     required this.id,
+    this.title,
     required this.distributorId,
     required this.orderDate,
     this.expectedDate,
@@ -51,6 +56,7 @@ class Order {
 
   factory Order.fromJson(Map<String, dynamic> json) => Order(
     id: json["id"],
+    title: json["title"],
     distributorId: json["distributorId"],
     orderDate: DateTime.parse(json["orderDate"]),
     expectedDate: json["expectedDate"] == null
@@ -62,6 +68,7 @@ class Order {
 
   Map<String, dynamic> toJson() => {
     "id": id,
+    "title": title,
     "distributorId": distributorId,
     "orderDate": orderDate.toIso8601String(),
     "expectedDate": expectedDate?.toIso8601String(),
