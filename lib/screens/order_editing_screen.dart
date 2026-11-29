@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
-import '../data/sample_data.dart';
+import '../data/purchases.dart';
 import '../models/order.dart';
 import '../styles/app_styles.dart';
 import '../utils/date_format.dart';
@@ -47,7 +47,7 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
 
   late String? distributorId =
       original?.distributorId ??
-      (sampleDistributors.length == 1 ? sampleDistributors.first.id : null);
+      (Purchases.distributors.length == 1 ? Purchases.distributors.first.id : null);
   late DateTime orderDate = original?.orderDate ?? DateTime.now();
   late DateTime? expectedDate = original?.expectedDate;
   late final titleController = TextEditingController(text: original?.title);
@@ -99,11 +99,41 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
   /// can't be removed, so the deliveries keep matching the order.
   int receivedFor(String productId) => original == null
       ? 0
-      : receivedUnits(original!.id, productId, sampleDeliveries);
+      : receivedUnits(original!.id, productId, Purchases.deliveries);
+
+  /// True while waiting for Firestore, so actions can't run twice.
+  bool busy = false;
+
+  /// Runs [write] (a Firestore save or delete). On failure it shows a
+  /// SnackBar with Retry and returns false, leaving the screen open.
+  Future<bool> runWrite(
+    Future<void> Function() write,
+    String errorText,
+    VoidCallback retry,
+  ) async {
+    busy = true;
+    setState(() {});
+    try {
+      await write();
+      return true;
+    } catch (e) {
+      debugPrint("Order not written: $e");
+      if (!mounted) return false;
+      busy = false;
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorText),
+          action: SnackBarAction(label: "RETRY", onPressed: retry),
+        ),
+      );
+      return false;
+    }
+  }
 
   // ---------- Actions ----------
 
-  void save() {
+  Future<void> save() async {
     final formValid = formKey.currentState!.validate();
     showLinesError = lines.isEmpty;
     if (!formValid || showLinesError) {
@@ -128,7 +158,12 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
           ),
       ],
     );
-    saveOrder(order);
+    final saved = await runWrite(
+      () => Purchases.saveOrder(order),
+      "Couldn't save the order",
+      save,
+    );
+    if (!saved || !mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("Order saved")));
     Navigator.pop(context, order);
@@ -171,7 +206,12 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    deleteOrder(original!.id);
+    final deleted = await runWrite(
+      () => Purchases.deleteOrder(original!.id),
+      "Couldn't delete the order",
+      confirmDelete,
+    );
+    if (!deleted || !mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("Order deleted")));
     Navigator.pop(context, OrderEditingScreen.deleted);
@@ -285,8 +325,14 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: isDirty ? save : null,
-                    child: Text("SAVE"),
+                    onPressed: isDirty && !busy ? save : null,
+                    child: busy
+                        ? SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text("SAVE"),
                   ),
                 ),
               ),
@@ -326,7 +372,7 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
         decoration: InputDecoration(labelText: "Distributor *"),
         isExpanded: true,
         items: [
-          for (final distributor in sampleDistributors)
+          for (final distributor in Purchases.distributors)
             DropdownMenuItem(
               value: distributor.id,
               child: Text(distributor.name, overflow: TextOverflow.ellipsis),

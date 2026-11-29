@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
-import '../data/sample_data.dart';
+import '../data/purchases.dart';
 import '../models/delivery.dart';
 import '../models/order.dart';
 import '../styles/app_styles.dart';

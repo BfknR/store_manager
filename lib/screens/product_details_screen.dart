@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
+import '../data/purchases.dart';
 import '../data/sample_data.dart';
 import '../models/product.dart';
 import '../styles/app_styles.dart';
@@ -71,7 +72,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       today,
     );
     final reserveEnd = reserveWindowEnd(product, Catalog.collections, today);
-    final onOrder = onOrderUnits(product.id, sampleOrders, sampleDeliveries);
+    final onOrder = onOrderUnits(product.id, Purchases.orders, Purchases.deliveries);
 
     return Scaffold(
       body: ListView(

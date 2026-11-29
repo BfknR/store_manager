@@ -2,7 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
-import '../data/sample_data.dart';
+import '../data/purchases.dart';
+import '../data/sample_data_loader.dart';
 import '../models/order.dart';
 import '../styles/app_styles.dart';
 import '../utils/date_format.dart';
@@ -104,7 +105,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   Future<void> openNewOrder() async {
-    if (sampleDistributors.isEmpty) {
+    if (Purchases.distributors.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Add a distributor first"),
@@ -123,11 +124,48 @@ class _OrdersScreenState extends State<OrdersScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Reads distributors, orders and deliveries again (pull to refresh).
+  Future<void> reload() async {
+    try {
+      await Purchases.load();
+    } catch (e) {
+      debugPrint("Orders not loaded: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Couldn't load the orders"),
+          action: SnackBarAction(label: "RETRY", onPressed: reload),
+        ),
+      );
+    }
+    if (mounted) setState(() {});
+  }
+
+  bool loadingSample = false;
+
+  // TEMPORARY (see sample_data_loader.dart).
+  Future<void> loadSample() async {
+    loadingSample = true;
+    setState(() {});
+    try {
+      await loadSamplePurchases();
+    } catch (e) {
+      debugPrint("Sample orders not loaded: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Couldn't load the sample orders")),
+        );
+      }
+    }
+    loadingSample = false;
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final orders = filterOrders(
-      sampleOrders,
-      sampleDeliveries,
+      Purchases.orders,
+      Purchases.deliveries,
       filter,
       productById,
       DateTime.now(),
@@ -149,14 +187,17 @@ class _OrdersScreenState extends State<OrdersScreen> {
             Expanded(
               child: orders.isEmpty
                   ? buildEmpty()
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-                      itemCount: orders.length,
-                      separatorBuilder: (context, index) =>
-                          AppStyles.smallSeparator,
-                      itemBuilder: (context, index) => OrderCard(
-                        order: orders[index],
-                        onTap: () => openOrder(orders[index]),
+                  : RefreshIndicator(
+                      onRefresh: reload,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                        itemCount: orders.length,
+                        separatorBuilder: (context, index) =>
+                            AppStyles.smallSeparator,
+                        itemBuilder: (context, index) => OrderCard(
+                          order: orders[index],
+                          onTap: () => openOrder(orders[index]),
+                        ),
                       ),
                     ),
             ),
@@ -175,7 +216,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   Widget buildEmpty() {
-    if (sampleOrders.isEmpty) return Center(child: Text("No orders yet"));
+    if (Purchases.orders.isEmpty) return buildNoOrders();
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -188,11 +229,46 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 
+  /// Nothing in Firestore yet. The sample-data button is temporary, like
+  /// the one on the product list.
+  Widget buildNoOrders() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text("No orders yet", style: AppStyles.sectionTitle),
+            AppStyles.smallSeparator,
+            Text(
+              "Create one with +, or load the sample orders to try the app.",
+              textAlign: TextAlign.center,
+            ),
+            if (Purchases.isEmpty) ...[
+              AppStyles.mediumSeparator,
+              OutlinedButton.icon(
+                onPressed: loadingSample ? null : loadSample,
+                icon: loadingSample
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(Icons.download),
+                label: Text("LOAD SAMPLE ORDERS"),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Order count in small text above "ORDERS", like the calendar header,
   /// with the Products and Distributors buttons on the right. While a
   /// filter is on it says "2 of 4 orders".
   Widget buildHeader(int count) {
-    final total = sampleOrders.length;
+    final total = Purchases.orders.length;
     final countText = filter.isActive
         ? "$count of $total orders"
         : (count == 1 ? "1 order" : "$count orders");

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
-import '../data/sample_data.dart';
+import '../data/purchases.dart';
 import '../models/delivery.dart';
 import '../models/order.dart';
 import '../styles/app_styles.dart';
@@ -76,9 +76,39 @@ class _DeliveryEditingScreenState extends State<DeliveryEditingScreen> {
 
   int get totalUnits => received.values.fold(0, (sum, units) => sum + units);
 
+  /// True while waiting for Firestore, so actions can't run twice.
+  bool busy = false;
+
+  /// Runs [write] (a Firestore save or delete). On failure it shows a
+  /// SnackBar with Retry and returns false, leaving the screen open.
+  Future<bool> runWrite(
+    Future<void> Function() write,
+    String errorText,
+    VoidCallback retry,
+  ) async {
+    busy = true;
+    setState(() {});
+    try {
+      await write();
+      return true;
+    } catch (e) {
+      debugPrint("Delivery not written: $e");
+      if (!mounted) return false;
+      busy = false;
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorText),
+          action: SnackBarAction(label: "RETRY", onPressed: retry),
+        ),
+      );
+      return false;
+    }
+  }
+
   // ---------- Actions ----------
 
-  void save() {
+  Future<void> save() async {
     showEmptyError = totalUnits == 0;
     if (showEmptyError) {
       setState(() {});
@@ -96,7 +126,12 @@ class _DeliveryEditingScreenState extends State<DeliveryEditingScreen> {
             DeliveryLine(productId: entry.key, receivedUnits: entry.value),
       ],
     );
-    saveDelivery(delivery);
+    final saved = await runWrite(
+      () => Purchases.saveDelivery(delivery),
+      "Couldn't save the delivery",
+      save,
+    );
+    if (!saved || !mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("Delivery saved")));
     Navigator.pop(context, delivery);
@@ -124,7 +159,12 @@ class _DeliveryEditingScreenState extends State<DeliveryEditingScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    deleteDelivery(original!.id);
+    final deleted = await runWrite(
+      () => Purchases.deleteDelivery(original!.id),
+      "Couldn't delete the delivery",
+      confirmDelete,
+    );
+    if (!deleted || !mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("Delivery deleted")));
     Navigator.pop(context);
@@ -253,8 +293,14 @@ class _DeliveryEditingScreenState extends State<DeliveryEditingScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: canSave ? save : null,
-                    child: Text("SAVE · $totalUnits UNITS"),
+                    onPressed: canSave && !busy ? save : null,
+                    child: busy
+                        ? SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text("SAVE · $totalUnits UNITS"),
                   ),
                 ),
               ),

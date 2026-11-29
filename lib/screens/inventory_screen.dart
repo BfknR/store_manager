@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
-import '../data/sample_catalog_loader.dart';
+import '../data/sample_data_loader.dart';
 import '../styles/app_styles.dart';
 import '../models/collection.dart';
 import '../models/product.dart';
@@ -82,7 +82,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   bool loadingSample = false;
 
-  // TEMPORARY (see sample_catalog_loader.dart).
+  // TEMPORARY (see sample_data_loader.dart).
   Future<void> loadSample() async {
     loadingSample = true;
     setState(() {});

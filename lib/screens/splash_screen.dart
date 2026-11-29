@@ -3,13 +3,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
+import '../data/purchases.dart';
 import '../firebase_options.dart';
 import '../styles/app_styles.dart';
 import 'home_screen.dart';
 import 'sign_in_screen.dart';
 
 /// A13 - SplashScreen: starts Firebase, then, if someone is signed in,
-/// loads the store's products and opens the app; if not, opens the
+/// loads the store's products and orders and opens the app; if not, opens the
 /// sign-in screen. Based on the class project. The sign-in screen comes
 /// back here after signing in, so the loading happens in one place.
 class SplashScreen extends StatefulWidget {
@@ -49,12 +50,12 @@ class _SplashScreenState extends State<SplashScreen> {
       open(SignInScreen());
       return;
     }
-    status = "Loading products...";
+    status = "Loading the store's data...";
     setState(() {});
     try {
-      await Catalog.load();
+      await Future.wait([Catalog.load(), Purchases.load()]);
     } catch (e) {
-      debugPrint("Catalog not loaded: $e");
+      debugPrint("Store data not loaded: $e");
       showFailure("Couldn't load the store's data");
       return;
     }

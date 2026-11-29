@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/sample_data.dart';
+import '../data/purchases.dart';
 import '../utils/date_format.dart';
 import '../utils/order_filter.dart';
 import '../utils/stock_calculations.dart';
@@ -167,7 +167,7 @@ class OrderFilterBar extends StatelessWidget {
   // ---------- Sheets ----------
 
   Future<void> pickDistributors(BuildContext context) async {
-    final options = [...sampleDistributors]
+    final options = [...Purchases.distributors]
       ..sort((a, b) => a.name.compareTo(b.name));
     final chosen = await showChecklist(
       context,

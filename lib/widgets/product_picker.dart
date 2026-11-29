@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
-import '../data/sample_data.dart';
+import '../data/purchases.dart';
 import '../models/product.dart';
 import '../styles/app_styles.dart';
 import '../utils/ean.dart';
@@ -143,7 +143,7 @@ class _ProductPickerState extends State<ProductPicker> {
   Widget suggestionTile(Product product, String query) {
     final colors = Theme.of(context).colorScheme;
     final inOrder = widget.inOrderIds.contains(product.id);
-    final cost = lastOrderCost(product.id, sampleOrders);
+    final cost = lastOrderCost(product.id, Purchases.orders);
     final subtitleStyle = TextStyle(color: colors.onSurfaceVariant);
     return ListTile(
       enabled: !inOrder,

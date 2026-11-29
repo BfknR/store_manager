@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/sample_data.dart';
+import '../data/purchases.dart';
 import '../models/distributor.dart';
 import '../styles/app_styles.dart';
 
@@ -24,7 +24,7 @@ class _DistributorsScreenState extends State<DistributorsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final distributors = [...sampleDistributors]
+    final distributors = [...Purchases.distributors]
       ..sort((a, b) => a.name.compareTo(b.name));
     return Scaffold(
       appBar: AppBar(title: Text("Distributors")),
@@ -72,7 +72,7 @@ class _DistributorsScreenState extends State<DistributorsScreen> {
   }
 
   String orderCountText(String distributorId) {
-    final count = sampleOrders
+    final count = Purchases.orders
         .where((o) => o.distributorId == distributorId)
         .length;
     return count == 1 ? "1 order" : "$count orders";
@@ -113,22 +113,52 @@ class _DistributorFormDialogState extends State<DistributorFormDialog> {
     return text.isEmpty ? null : text;
   }
 
-  void save() {
-    if (!formKey.currentState!.validate()) return;
-    saveDistributor(
-      Distributor(
-        id: original?.id ?? "d${DateTime.now().millisecondsSinceEpoch}",
-        name: nameController.text.trim(),
-        email: optional(emailController),
-        phone: optional(phoneController),
-        notes: optional(notesController),
-      ),
-    );
-    Navigator.pop(context);
+  /// True while waiting for Firestore.
+  bool busy = false;
+
+  /// Runs a Firestore save or delete; on failure the dialog stays open
+  /// with an error under the fields.
+  Future<bool> runWrite(Future<void> Function() write, String error) async {
+    busy = true;
+    errorText = null;
+    setState(() {});
+    try {
+      await write();
+      return true;
+    } catch (e) {
+      debugPrint("Distributor not written: $e");
+      if (!mounted) return false;
+      busy = false;
+      errorText = error;
+      setState(() {});
+      return false;
+    }
   }
 
-  void delete() {
-    deleteDistributor(original!.id);
+  String? errorText;
+
+  Future<void> save() async {
+    if (!formKey.currentState!.validate()) return;
+    final distributor = Distributor(
+      id: original?.id ?? "d${DateTime.now().millisecondsSinceEpoch}",
+      name: nameController.text.trim(),
+      email: optional(emailController),
+      phone: optional(phoneController),
+      notes: optional(notesController),
+    );
+    final saved = await runWrite(
+      () => Purchases.saveDistributor(distributor),
+      "Couldn't save. Check the connection and try again.",
+    );
+    if (saved && mounted) Navigator.pop(context);
+  }
+
+  Future<void> delete() async {
+    final deleted = await runWrite(
+      () => Purchases.deleteDistributor(original!.id),
+      "Couldn't delete. Check the connection and try again.",
+    );
+    if (!deleted || !mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("Distributor deleted")));
     Navigator.pop(context);
@@ -174,6 +204,13 @@ class _DistributorFormDialogState extends State<DistributorFormDialog> {
                 maxLines: 3,
                 minLines: 1,
               ),
+              if (errorText != null) ...[
+                AppStyles.smallSeparator,
+                Text(
+                  errorText!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
             ],
           ),
         ),
@@ -184,14 +221,23 @@ class _DistributorFormDialogState extends State<DistributorFormDialog> {
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            onPressed: delete,
+            onPressed: busy ? null : delete,
             child: Text("DELETE"),
           ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text("CANCEL"),
         ),
-        FilledButton(onPressed: save, child: Text("SAVE")),
+        FilledButton(
+          onPressed: busy ? null : save,
+          child: busy
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text("SAVE"),
+        ),
       ],
     );
   }

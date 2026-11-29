@@ -52,7 +52,7 @@ Even though the app is custom-made it must be open for new potential clients.
 ### A13 - SplashScreen
 **Purpose:** Start the app, as in the class project (receptari).
 - Navy background with the app icon, "Store Manager", the version and a status line ("Connecting to the backend...").
-- Starts Firebase (`Firebase.initializeApp`). If nobody is signed in it opens A14. Otherwise it loads the store's categories, collections and products ("Loading products...") and opens the app (A00). It replaces itself, so back never returns to it.
+- Starts Firebase (`Firebase.initializeApp`). If nobody is signed in it opens A14. Otherwise it loads the store's data ("Loading the store's data...": categories, collections, products, distributors, orders and deliveries) and opens the app (A00). It replaces itself, so back never returns to it.
 - A14 comes back here after signing in, so the loading happens in one place.
 - If Firebase can't start or the data can't be loaded, it says so and shows **Retry**.
 
@@ -283,6 +283,8 @@ Saves and deletes go to Firestore. Save shows a spinner while waiting, and if it
 - **Clear** at the end of the row removes every filter and the search.
 - With a filter on, the header says "2 of 4 orders".
 - No results: "No orders match these filters" with a **Clear filters** button.
+- No orders at all: "No orders yet". **Temporary:** with an empty database it also offers **Load sample orders**.
+- Pull down to reload the orders from Firestore.
 - Filters stay while the app is open (also when switching tabs) and reset when it restarts.
 
 ### A09 - OrderDetailsScreen
@@ -417,9 +419,17 @@ Following the class project (receptari): one abstract class per kind of data and
 | ---------- | ---------------- | ---- |
 | `CatalogRepository` | `FirebaseCatalogRepository` | categories, collections |
 | `ProductRepository` | `FirebaseProductRepository` | products (with `watchProduct` for A03) |
+| `DistributorRepository` | `FirebaseDistributorRepository` | distributors |
+| `OrderRepository` | `FirebaseOrderRepository` | orders and deliveries (lines stored inside each document) |
 
 Documents use the item's id as their id and its `toJson()` as their data.
 
 **Catalog** (`lib/data/catalog.dart`) keeps an in-memory copy of the categories, collections and products, loaded through the repositories by the splash screen and updated on every save or delete. Widgets that look a product up while they build (order cards, pickers, the calendar) read this copy instead of waiting for Firestore.
 
-**Still sample data** (`lib/data/sample_data.dart`, in memory, lost on restart): distributors, orders, deliveries, events and sales. They move to Firestore step by step; sales will come from SumUp.
+**Purchases** (`lib/data/purchases.dart`) does the same for distributors, orders and deliveries. Every save or delete waits for Firestore first and only then updates the copy, so a failed write never shows data that isn't stored. Saving a delivery also saves the new distributor price of its products.
+
+Forms that write (A04, A10, A11, the A12 dialog and the picker's Create product) show a spinner on their button while waiting. If the write fails, the form stays open with **Retry** (a SnackBar, or an error line in the A12 dialog).
+
+**Still sample data** (`lib/data/sample_data.dart`, in memory, lost on restart): events and sales. Events move to Firestore next; sales will come from SumUp.
+
+**Temporary sample-data buttons** (`lib/data/sample_data_loader.dart`): with an empty database, A02 offers **Load sample data** (catalog) and A08 **Load sample orders** (distributors, orders and deliveries). They keep the sample ids so everything still links up, and will be removed once the store has entered its own data.

@@ -1,7 +1,4 @@
-import 'dart:async';
 import 'dart:math';
-
-import 'package:flutter/foundation.dart';
 
 import '../models/collection.dart';
 import '../models/delivery.dart';
@@ -14,9 +11,11 @@ import '../models/store_event.dart';
 import 'catalog.dart';
 
 // Sample data used by the screens until each part moves to Firebase.
-// The categories, collections and products below are only the starting
-// data for sample_catalog_loader.dart and the sample sales: the app reads
-// the real ones from Firestore through Catalog (catalog.dart).
+// The categories, collections, products, distributors, orders and
+// deliveries below are only starting data for sample_data_loader.dart
+// (and the products for the sample sales): the app reads the real ones
+// from Firestore through Catalog (catalog.dart) and Purchases
+// (purchases.dart).
 // Collection names are made up.
 
 final List<ProductCategory> sampleCategories = [
@@ -483,91 +482,3 @@ final List<Delivery> sampleDeliveries = [
     lines: [DeliveryLine(productId: "p4", receivedUnits: 12)],
   ),
 ];
-
-Distributor? distributorById(String id) {
-  for (final distributor in sampleDistributors) {
-    if (distributor.id == id) return distributor;
-  }
-  return null;
-}
-
-Order? orderById(String id) {
-  for (final order in sampleOrders) {
-    if (order.id == id) return order;
-  }
-  return null;
-}
-
-/// Deliveries of one order, oldest first.
-List<Delivery> deliveriesOf(String orderId) =>
-    sampleDeliveries.where((d) => d.orderId == orderId).toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
-
-/// Adds [distributor], or replaces the one with the same id. In memory only.
-void saveDistributor(Distributor distributor) {
-  final index = sampleDistributors.indexWhere((d) => d.id == distributor.id);
-  if (index == -1) {
-    sampleDistributors.add(distributor);
-  } else {
-    sampleDistributors[index] = distributor;
-  }
-}
-
-bool distributorHasOrders(String id) =>
-    sampleOrders.any((order) => order.distributorId == id);
-
-/// Removes a distributor. Only allowed when it has no orders.
-void deleteDistributor(String id) {
-  sampleDistributors.removeWhere((d) => d.id == id);
-}
-
-/// Adds [order], or replaces the one with the same id. In memory only.
-void saveOrder(Order order) {
-  final index = sampleOrders.indexWhere((o) => o.id == order.id);
-  if (index == -1) {
-    sampleOrders.add(order);
-  } else {
-    sampleOrders[index] = order;
-  }
-}
-
-/// Removes an order. Only allowed when it has no deliveries, so the
-/// register of what arrived isn't lost by accident.
-void deleteOrder(String id) {
-  sampleOrders.removeWhere((o) => o.id == id);
-}
-
-/// Adds [delivery], or replaces the one with the same id. Received
-/// products take the order's cost as their latest distributor price.
-/// In memory only.
-void saveDelivery(Delivery delivery) {
-  final index = sampleDeliveries.indexWhere((d) => d.id == delivery.id);
-  final order = orderById(delivery.orderId);
-  for (final line in delivery.lines) {
-    if (line.receivedUnits == 0) continue;
-    final orderLine = order?.lines
-        .where((l) => l.productId == line.productId)
-        .firstOrNull;
-    final product = productById(line.productId);
-    if (orderLine == null || product == null) continue;
-    if (product.distributorPrice != orderLine.unitCost) {
-      // Products are in Firestore already; deliveries move there in the
-      // next step, so for now the price is saved without waiting.
-      unawaited(
-        Catalog.saveProduct(
-          product.withDistributorPrice(orderLine.unitCost),
-        ).catchError((Object e) => debugPrint("Price not saved: $e")),
-      );
-    }
-  }
-  if (index == -1) {
-    sampleDeliveries.add(delivery);
-  } else {
-    sampleDeliveries[index] = delivery;
-  }
-}
-
-/// Removes a delivery. Its units become pending again on the order.
-void deleteDelivery(String id) {
-  sampleDeliveries.removeWhere((d) => d.id == id);
-}
