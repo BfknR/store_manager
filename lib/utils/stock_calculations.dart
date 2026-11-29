@@ -4,7 +4,8 @@ import '../models/order.dart';
 import '../models/product.dart';
 import '../models/store_event.dart';
 
-// Stock numbers that are calculated, not stored (design doc §6 Rules).
+// Order and tournament numbers that are calculated, not stored
+// (design doc §6 Rules).
 // They take the lists as parameters so they work the same with sample
 // data now and with Firebase later.
 
@@ -86,10 +87,11 @@ DateTime reserveWindowEnd(
   return next ?? DateTime(day.year, day.month, day.day + reserveFallbackDays);
 }
 
-/// Units of [product] kept for tournaments: players × units per player for
-/// every tournament day in the reserve window. Each week of a weekly
-/// tournament counts once.
-int reservedUnits(
+/// Units of [product] needed for tournaments: players × units per player
+/// for every tournament day in the reserve window. Each week of a weekly
+/// tournament counts once. It's only a number to keep aside: stock isn't
+/// tracked, so nothing is compared with it.
+int neededUnits(
   Product product,
   List<StoreEvent> events,
   List<Collection> collections,
@@ -120,11 +122,3 @@ int daysInWindow(StoreEvent event, DateTime from, DateTime end) {
   }
   return count;
 }
-
-/// Stock left after the reserve. Negative means more is needed.
-int availableUnits(
-  Product product,
-  List<StoreEvent> events,
-  List<Collection> collections,
-  DateTime today,
-) => product.stock - reservedUnits(product, events, collections, today);

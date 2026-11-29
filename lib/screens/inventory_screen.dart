@@ -67,7 +67,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       context,
       MaterialPageRoute(builder: (context) => OrdersScreen()),
     );
-    // Deliveries change stock.
+    // Deliveries can change distributor prices.
     if (mounted) setState(() {});
   }
 

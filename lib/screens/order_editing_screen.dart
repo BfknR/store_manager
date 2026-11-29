@@ -135,7 +135,7 @@ class _OrderEditingScreenState extends State<OrderEditingScreen> {
         builder: (context) => AlertDialog(
           title: Text("Can't delete this order"),
           content: Text(
-            "It has deliveries. Delete them first so the stock stays right.",
+            "It has deliveries. Delete them first.",
           ),
           actions: [
             TextButton(

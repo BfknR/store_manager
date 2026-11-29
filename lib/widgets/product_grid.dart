@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/product.dart';
+import '../utils/number_format.dart';
 import 'image_placeholder.dart';
 import 'inventory_card.dart';
 
@@ -38,7 +39,7 @@ const inventoryGridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
   mainAxisSpacing: 8,
 );
 
-/// Card for a product: name and stock, stock in red when it's 0.
+/// Card for a product: name and selling price.
 Widget productCard(
   BuildContext context,
   Product product,
@@ -46,10 +47,7 @@ Widget productCard(
 ) {
   return InventoryCard(
     title: product.name,
-    subtitle: "Stock: ${product.stock}",
-    subtitleColor: product.stock == 0
-        ? Theme.of(context).colorScheme.error
-        : null,
+    subtitle: formatMoney(product.sellingPrice),
     icon: ImagePlaceholder.iconForType(product.type),
     imageUrl: product.imageUrl,
     onTap: () => onPressed(product),

@@ -1,4 +1,5 @@
 /// A sellable item: a booster, a display box, a deck…
+/// Stock is not tracked here: the store manages it in SumUp.
 class Product {
   final String id;
   final String name;
@@ -12,10 +13,6 @@ class Product {
   final double distributorPrice;
   final double sellingPrice;
 
-  /// Units physically in the store. Deliveries add to it, sales take
-  /// from it, and it can be corrected by hand in A04.
-  final int stock;
-
   Product({
     required this.id,
     required this.name,
@@ -26,11 +23,10 @@ class Product {
     this.releaseDate,
     required this.distributorPrice,
     required this.sellingPrice,
-    required this.stock,
   });
 
-  /// A copy with a new stock and, optionally, a new distributor price.
-  Product withStock(int newStock, {double? newDistributorPrice}) => Product(
+  /// A copy with a new distributor price.
+  Product withDistributorPrice(double newDistributorPrice) => Product(
     id: id,
     name: name,
     categoryId: categoryId,
@@ -38,9 +34,8 @@ class Product {
     type: type,
     imageUrl: imageUrl,
     releaseDate: releaseDate,
-    distributorPrice: newDistributorPrice ?? distributorPrice,
+    distributorPrice: newDistributorPrice,
     sellingPrice: sellingPrice,
-    stock: newStock,
   );
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -55,7 +50,6 @@ class Product {
         : DateTime.parse(json["releaseDate"]),
     distributorPrice: (json["distributorPrice"] as num).toDouble(),
     sellingPrice: (json["sellingPrice"] as num).toDouble(),
-    stock: json["stock"],
   );
 
   Map<String, dynamic> toJson() => {
@@ -68,7 +62,6 @@ class Product {
     "releaseDate": releaseDate?.toIso8601String(),
     "distributorPrice": distributorPrice,
     "sellingPrice": sellingPrice,
-    "stock": stock,
   };
 
   @override

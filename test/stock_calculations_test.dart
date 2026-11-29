@@ -14,7 +14,6 @@ void main() {
     type: "Booster",
     distributorPrice: 4,
     sellingPrice: 6,
-    stock: 40,
   );
 
   final order = Order(
@@ -72,7 +71,7 @@ void main() {
     });
   });
 
-  group("tournament reserve", () {
+  group("units needed for tournaments", () {
     final today = DateTime(2026, 11, 25);
     final collections = [
       Collection(
@@ -132,22 +131,21 @@ void main() {
 
     test("weekly tournament counts each week before the next collection", () {
       // Fridays Nov 27 and Dec 4: 2 × 8 players × 1 booster.
-      expect(reservedUnits(booster, [fnm()], collections, today), 16);
-      expect(availableUnits(booster, [fnm()], collections, today), 24);
+      expect(neededUnits(booster, [fnm()], collections, today), 16);
     });
 
-    test("past one-off tournaments and other types are not reserved", () {
+    test("past one-off tournaments and other types are not counted", () {
       expect(
-        reservedUnits(booster, [fnm(weekly: false)], collections, today),
+        neededUnits(booster, [fnm(weekly: false)], collections, today),
         0,
       );
       expect(
-        reservedUnits(booster, [fnm(type: "Other")], collections, today),
+        neededUnits(booster, [fnm(type: "Other")], collections, today),
         0,
       );
     });
 
-    test("tournaments after the next collection are not reserved", () {
+    test("tournaments after the next collection are not counted", () {
       final christmas = StoreEvent(
         id: "xmas",
         title: "Christmas",
@@ -156,12 +154,12 @@ void main() {
         players: 16,
         reserve: [ReserveLine(productId: "p1", unitsPerPlayer: 3)],
       );
-      expect(reservedUnits(booster, [christmas], collections, today), 0);
+      expect(neededUnits(booster, [christmas], collections, today), 0);
     });
 
     test("a tournament today counts", () {
       final today = DateTime(2026, 11, 27);
-      expect(reservedUnits(booster, [fnm()], collections, today), 16);
+      expect(neededUnits(booster, [fnm()], collections, today), 16);
     });
   });
 }

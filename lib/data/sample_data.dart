@@ -63,7 +63,6 @@ final List<Product> sampleProducts = [
     releaseDate: DateTime(2026, 9, 26),
     distributorPrice: 4.10,
     sellingPrice: 6.00,
-    stock: 42,
   ),
   Product(
     id: "p2",
@@ -74,7 +73,6 @@ final List<Product> sampleProducts = [
     releaseDate: DateTime(2026, 9, 26),
     distributorPrice: 128.00,
     sellingPrice: 170.00,
-    stock: 3,
   ),
   Product(
     id: "p3",
@@ -85,7 +83,6 @@ final List<Product> sampleProducts = [
     releaseDate: DateTime(2026, 11, 28),
     distributorPrice: 24.00,
     sellingPrice: 32.00,
-    stock: 0,
   ),
   Product(
     id: "p4",
@@ -96,7 +93,6 @@ final List<Product> sampleProducts = [
     releaseDate: DateTime(2026, 11, 7),
     distributorPrice: 3.20,
     sellingPrice: 5.00,
-    stock: 60,
   ),
   Product(
     id: "p5",
@@ -107,7 +103,6 @@ final List<Product> sampleProducts = [
     releaseDate: DateTime(2026, 11, 7),
     distributorPrice: 38.00,
     sellingPrice: 55.00,
-    stock: 6,
   ),
   Product(
     id: "p6",
@@ -118,7 +113,6 @@ final List<Product> sampleProducts = [
     releaseDate: DateTime(2026, 10, 17),
     distributorPrice: 2.90,
     sellingPrice: 4.50,
-    stock: 24,
   ),
   Product(
     id: "p7",
@@ -129,7 +123,6 @@ final List<Product> sampleProducts = [
     releaseDate: DateTime(2026, 10, 17),
     distributorPrice: 9.50,
     sellingPrice: 14.00,
-    stock: 8,
   ),
   Product(
     id: "p8",
@@ -140,7 +133,6 @@ final List<Product> sampleProducts = [
     releaseDate: DateTime(2026, 8, 29),
     distributorPrice: 3.60,
     sellingPrice: 5.50,
-    stock: 15,
   ),
   Product(
     id: "p9",
@@ -149,7 +141,6 @@ final List<Product> sampleProducts = [
     type: "Accessory",
     distributorPrice: 5.00,
     sellingPrice: 9.00,
-    stock: 30,
   ),
 ];
 
@@ -469,7 +460,6 @@ final List<Order> sampleOrders = [
   ),
 ];
 
-// Sample stock already includes these deliveries.
 final List<Delivery> sampleDeliveries = [
   Delivery(
     id: "dl1",
@@ -554,33 +544,28 @@ void saveOrder(Order order) {
   }
 }
 
-/// Removes an order. Only allowed when it has no deliveries, so stock
-/// never loses track of what arrived.
+/// Removes an order. Only allowed when it has no deliveries, so the
+/// register of what arrived isn't lost by accident.
 void deleteOrder(String id) {
   sampleOrders.removeWhere((o) => o.id == id);
 }
 
-/// Adds [delivery], or replaces the one with the same id, and moves the
-/// difference into stock. Received products take the order's cost as
-/// their latest distributor price. In memory only.
+/// Adds [delivery], or replaces the one with the same id. Received
+/// products take the order's cost as their latest distributor price.
+/// In memory only.
 void saveDelivery(Delivery delivery) {
   final index = sampleDeliveries.indexWhere((d) => d.id == delivery.id);
-  final previous = index == -1 ? null : sampleDeliveries[index];
   final order = orderById(delivery.orderId);
   for (final line in delivery.lines) {
-    final before =
-        previous?.lines
-            .where((l) => l.productId == line.productId)
-            .fold(0, (sum, l) => sum + l.receivedUnits) ??
-        0;
+    if (line.receivedUnits == 0) continue;
     final orderLine = order?.lines
         .where((l) => l.productId == line.productId)
         .firstOrNull;
-    changeStock(
-      line.productId,
-      line.receivedUnits - before,
-      newDistributorPrice: line.receivedUnits > 0 ? orderLine?.unitCost : null,
-    );
+    final product = productById(line.productId);
+    if (orderLine == null || product == null) continue;
+    if (product.distributorPrice != orderLine.unitCost) {
+      saveProduct(product.withDistributorPrice(orderLine.unitCost));
+    }
   }
   if (index == -1) {
     sampleDeliveries.add(delivery);
@@ -589,26 +574,7 @@ void saveDelivery(Delivery delivery) {
   }
 }
 
-/// Removes a delivery and takes its units back out of stock.
+/// Removes a delivery. Its units become pending again on the order.
 void deleteDelivery(String id) {
-  final delivery = sampleDeliveries.where((d) => d.id == id).firstOrNull;
-  if (delivery == null) return;
-  for (final line in delivery.lines) {
-    changeStock(line.productId, -line.receivedUnits);
-  }
-  sampleDeliveries.remove(delivery);
-}
-
-/// Adds [units] (negative to remove) to a product's stock, never below 0.
-void changeStock(String productId, int units, {double? newDistributorPrice}) {
-  final product = productById(productId);
-  if (product == null) return;
-  if (units == 0 && newDistributorPrice == null) return;
-  final stock = product.stock + units;
-  saveProduct(
-    product.withStock(
-      stock < 0 ? 0 : stock,
-      newDistributorPrice: newDistributorPrice,
-    ),
-  );
+  sampleDeliveries.removeWhere((d) => d.id == id);
 }

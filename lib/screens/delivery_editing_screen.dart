@@ -97,7 +97,7 @@ class _DeliveryEditingScreenState extends State<DeliveryEditingScreen> {
     );
     saveDelivery(delivery);
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text("Delivery saved, stock updated")));
+        .showSnackBar(SnackBar(content: Text("Delivery saved")));
     Navigator.pop(context, delivery);
   }
 
@@ -108,7 +108,7 @@ class _DeliveryEditingScreenState extends State<DeliveryEditingScreen> {
         title: Text("Delete delivery"),
         content: Text(
           "Delete this delivery? Its ${original!.receivedUnits} units "
-          "will be taken out of stock.",
+          "will be pending again on the order.",
         ),
         actions: [
           TextButton(

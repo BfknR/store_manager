@@ -338,7 +338,7 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
       AppStyles.mediumSeparator,
       DropdownButtonFormField<String?>(
         initialValue: categoryId,
-        decoration: InputDecoration(labelText: "ProductCategory"),
+        decoration: InputDecoration(labelText: "Category"),
         items: [
           DropdownMenuItem(value: null, child: Text("None")),
           for (final category in sampleCategories)
@@ -433,13 +433,13 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         validator: (value) => reserve.isNotEmpty && players == 0
-            ? "Needed to reserve products"
+            ? "Needed to calculate the products"
             : null,
         onChanged: (_) => setState(() {}),
       ),
       AppStyles.smallSeparator,
       Text(
-        "Products kept out of the available stock for each tournament day.",
+        "Products to keep aside for each tournament day.",
         style: TextStyle(color: colors.onSurfaceVariant),
       ),
       for (var i = 0; i < reserve.length; i++) reserveRow(i),

@@ -48,13 +48,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final category = categoryById(product.categoryId);
     final collection = collectionById(product.collectionId);
     final today = DateTime.now();
-    final reserved = reservedUnits(
+    final needed = neededUnits(
       product,
       sampleEvents,
       sampleCollections,
       today,
     );
-    final available = product.stock - reserved;
     final reserveEnd = reserveWindowEnd(product, sampleCollections, today);
     final onOrder = onOrderUnits(product.id, sampleOrders, sampleDeliveries);
 
@@ -98,18 +97,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 Text(product.name, style: AppStyles.sectionTitle),
                 AppStyles.mediumSeparator,
                 detailRow(
-                  "Stock",
-                  "${product.stock}",
-                  valueColor: product.stock == 0 ? colors.error : null,
-                ),
-                detailRow(
-                  "Reserved until ${formatShortDate(reserveEnd)}",
-                  "$reserved",
-                ),
-                detailRow(
-                  "Available",
-                  "$available",
-                  valueColor: available <= 0 ? colors.error : null,
+                  "Needed for tournaments until ${formatShortDate(reserveEnd)}",
+                  "$needed",
                 ),
                 detailRow("On order", "$onOrder"),
                 detailRow("Sales", "${soldUnitsOf(product.id)}"),

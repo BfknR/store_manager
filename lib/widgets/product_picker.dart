@@ -80,8 +80,7 @@ class _ProductPickerState extends State<ProductPicker> {
                       leading: Icon(ImagePlaceholder.iconForType(product.type)),
                       title: Text(product.name),
                       subtitle: Text(
-                        "${categoryById(product.categoryId)?.name ?? ""}"
-                        " · Stock ${product.stock}",
+                        categoryById(product.categoryId)?.name ?? "",
                       ),
                       onTap: () => Navigator.pop(context, product),
                     );

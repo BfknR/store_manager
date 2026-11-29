@@ -6,7 +6,6 @@ import '../models/product.dart';
 import '../styles/app_styles.dart';
 import '../utils/number_format.dart';
 import '../widgets/image_placeholder.dart';
-import '../widgets/number_stepper.dart';
 
 /// A04 - ProductEditingScreen: create a product (no [product]) or edit one.
 ///
@@ -35,7 +34,6 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
   late String? categoryId = original?.categoryId ?? widget.initialCategoryId;
   late String? collectionId = original?.collectionId;
   late String? type = original?.type;
-  late int stock = original?.stock ?? 0;
   late DateTime? releaseDate = original?.releaseDate;
 
   late final nameController = TextEditingController(text: original?.name);
@@ -68,7 +66,6 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
     "collectionId": collectionId,
     "type": type,
     "name": nameController.text.trim(),
-    "stock": stock,
     "sellingPrice": parsePrice(sellingPriceController.text),
     "distributorPrice": parsePrice(distributorPriceController.text),
     "releaseDate": releaseDate,
@@ -101,7 +98,6 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
       releaseDate: releaseDate,
       sellingPrice: parsePrice(sellingPriceController.text)!,
       distributorPrice: parsePrice(distributorPriceController.text) ?? 0,
-      stock: stock,
     );
     saveProduct(product);
     ScaffoldMessenger.of(context)
@@ -206,8 +202,6 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
                     buildImageBox(),
                     sectionTitle("Product"),
                     ...buildProductFields(),
-                    sectionTitle("Stock"),
-                    ...buildStockFields(),
                     sectionTitle("Prices"),
                     ...buildPriceFields(),
                     sectionTitle("Dates"),
@@ -281,7 +275,7 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
     return [
       DropdownButtonFormField<String>(
         initialValue: categoryId,
-        decoration: InputDecoration(labelText: "ProductCategory *"),
+        decoration: InputDecoration(labelText: "Category *"),
         items: [
           for (final category in sampleCategories)
             DropdownMenuItem(value: category.id, child: Text(category.name)),
@@ -338,49 +332,6 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
         onChanged: (_) => setState(() {}),
       ),
     ];
-  }
-
-  List<Widget> buildStockFields() {
-    return [
-      stepperRow(
-        label: "Stock",
-        value: stock,
-        originalValue: original?.stock,
-        onChanged: (value) {
-          stock = value;
-          setState(() {});
-        },
-      ),
-    ];
-  }
-
-  Widget stepperRow({
-    required String label,
-    required int value,
-    required int? originalValue,
-    required Function(int) onChanged,
-  }) {
-    final changed = originalValue != null && originalValue != value;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: TextStyle(fontSize: 16)),
-              if (changed)
-                Text(
-                  "was $originalValue",
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        NumberStepper(value: value, onChanged: onChanged),
-      ],
-    );
   }
 
   List<Widget> buildPriceFields() {
