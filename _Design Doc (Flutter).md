@@ -42,7 +42,7 @@ Even though the app is custom-made it must be open for new potential clients.
 | A07  | EventEditingScreen   | Create or edit an event (tournament, release or other). Opened from A01.                                                                                                       |
 | A08  | OrdersScreen         | Main tab. Every order to a distributor with its status, with a filter by distributor, date and product.                                                                        |
 | A09  | OrderDetailsScreen   | One order: ordered, received and pending units per product, and its deliveries.                                                                                                |
-| A10  | OrderEditingScreen   | Create or edit an order. Products can be found by search or barcode, or created on the spot.                                                                                   |
+| A10  | OrderEditingScreen   | Create or edit an order. Products can be found by name or EAN, or created on the spot.                                                                                   |
 | A11  | DeliveryEditingScreen| Record what arrived from an order, or edit a delivery.                                                                                                                         |
 | A12  | DistributorsScreen   | The distributors the store orders from, with a form dialog to add or edit one. Opened from A08.                                                                               |
 
@@ -167,7 +167,7 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 - The fields are shown in three groups:
   - **Needed for tournaments until** the end of the reserve window (see §6 Rules), **On order** (pending units across every order) and **Sales** (counted from the sales).
   - Selling price and Distributor price.
-  - Release date, Collection, Type and Barcode.
+  - Release date, Collection, Type and EAN.
 - The edit button is a round floating button with a pencil, at the bottom right.
 
 ---
@@ -186,7 +186,7 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
   - Collection (dropdown with only that category's collections, plus "None"). It resets when the category changes.
   - Type\* (dropdown).
   - Name\*.
-  - Barcode (optional), typed or scanned with the camera.
+  - EAN (optional), typed or pasted. Numbers only.
 - **Prices:**
   - Selling price\* and Distributor price, in €. Both comma and dot work as the decimal separator.
   - A live **Margin** line below them: selling − distributor, in € and %.
@@ -197,7 +197,7 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 
 | Element      | Action                                                                                   |
 | ------------ | ---------------------------------------------------------------------------------------- |
-| SaveButton   | Checks the required fields (\*), non-negative prices and that no other product has the same barcode, saves, and closes the screen. A03 and A02 show the change straight away. |
+| SaveButton   | Checks the required fields (\*), non-negative prices and a valid EAN that no other product has, saves, and closes the screen. A03 and A02 show the change straight away. |
 | Close / Back | With unsaved changes, asks "Discard changes?" first.                                     |
 | Delete       | Asks for confirmation, deletes the product, and returns to A02.                          |
 
@@ -278,11 +278,19 @@ Until Firebase is connected, saves and deletes stay in memory and are lost when 
 - An order with deliveries can't be deleted: its deliveries are deleted first, so the register of what arrived isn't lost by accident.
 
 **Adding products quickly:** the order form must not make you leave it to create a product first.
-- The picker has a search box (name or category) and a **scan** button that reads the product's barcode with the camera.
-- If the scanned barcode or searched name matches a product, it's added to the order straight away.
-- If nothing matches, **Create product** opens a short form inside the picker: Category\*, Type\*, Name\*, Selling price\* and Cost\* (this order's cost, also saved as the distributor price), with the barcode already filled in from the scan and the name from the search. Saving creates the product and adds it to the order.
+- The picker has one search box that matches the name, the category or the **EAN**. Distributors' catalogues, order sheets and invoices list each product's EAN, so it can be typed or pasted before the product has arrived.
+- **Suggestions while typing:** a list under the search box updates with every character, so the user can stop typing as soon as the product shows up.
+  - From the first character for names and categories, and from the third digit for EANs (fewer digits match too much).
+  - Digits match from the start of the EAN, also counting the leading 0 of a 12-digit code; text matches anywhere in the name or category, ignoring case and accents ("pokemon" finds "Pokémon").
+  - Order: exact EAN, then EANs that start with what was typed, then names that start with it, then names that contain it. Up to 8 suggestions.
+  - Each suggestion shows the name, the category and the EAN, with the typed part in bold, and the last cost it was ordered at.
+  - Products already in the order are marked "In order" and can't be added twice.
+  - Tapping a suggestion adds it to the order. A full, valid EAN that matches exactly is added straight away, without tapping.
+  - **Create product** is always the last row, so it's available even when there are suggestions that aren't the right one.
+- If nothing matches, **Create product** opens a short form inside the picker: Category\*, Type\*, Name\*, Selling price\* and Cost\* (this order's cost, also saved as the distributor price), with the EAN or the name already filled in from the search. Saving creates the product and adds it to the order.
 - Collection, release date and image can be added later in A04.
-- Looking up an unknown barcode on the internet is left out for now: the barcode databases available have poor coverage of card-game products, and the good ones are paid.
+- There is no camera scanning: the EAN is always typed or pasted.
+- Looking up an unknown EAN on the internet is left out for now: the free databases have poor coverage of card-game products (a One Piece TCG code tested on 2026-11-29 wasn't found in any of them), and the good ones are paid.
 
 ### A11 - DeliveryEditingScreen
 **Purpose:** Record what arrived from an order.
@@ -317,7 +325,7 @@ Based on the class project (receipts_app).
 | Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (sample data), `lib/utils` (formatting, order and tournament calculations), `lib/repositories`, `lib/styles/app_styles.dart` |
 | Tests       | `test/stock_calculations_test.dart` covers order status and the units needed for tournaments. The calculations take the lists as parameters, so they work the same with Firebase. |
 | Styles      | Shared colours, text styles, separators and the app theme in `AppStyles` (see Colours below) |
-| Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts, `mobile_scanner` for barcode scanning (A04, A10) |
+| Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts |
 
 ### Colours
 Taken from the store's website ([elencuentro.infrecuentes.es](https://elencuentro.infrecuentes.es)).
@@ -344,7 +352,7 @@ Status colours keep their meaning: red for errors and missing units, green for p
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | `ProductCategory` | id, name. Called `ProductCategory` in code because Flutter already has a `Category` class.                            |
 | `Collection` | id, categoryId, name, releaseDate?                                                                                             |
-| `Product`    | id, name, categoryId, collectionId?, type, barcode?, imageUrl?, releaseDate?, distributorPrice, sellingPrice. No stock.        |
+| `Product`    | id, name, categoryId, collectionId?, type, ean?, imageUrl?, releaseDate?, distributorPrice, sellingPrice. No stock.        |
 | `StoreEvent` | id, title, type, categoryId?, start, end?, allDay, repeatsWeekly, notes?, productId? (set on automatic release events), players?, reserve (list of `ReserveLine`) |
 | `ReserveLine` (inside StoreEvent) | productId, unitsPerPlayer                                                                         |
 | `Sale`       | id, productId, date, units, unitPrice, unitCost (prices at the time of the sale), sumupId? (set when read from SumUp)          |
@@ -358,7 +366,9 @@ Firestore collections under `stores/{storeId}/`: `categories`, `collections`, `p
 
 ### Rules
 - **Stock is not tracked.** The store manages it in SumUp. Deliveries and sales don't change anything on the product.
-- **Barcode** is optional and unique: two products can't share one. It's how a scan finds the product in A10.
+- **EAN** is optional and unique: two products can't share one. It's how the A10 search finds a product by code.
+  - It's the number printed under the barcode. 8, 12 (UPC-A, used by US products) or 13 digits are accepted, and the last digit must be a valid check digit, which catches typos.
+  - Spaces and dashes are removed when saving, and a 12-digit code is stored with a leading 0 as 13 digits, so both forms of the same code match.
 - **Sold units** are no longer stored: they are the sum of the product's sales.
 - **Distributor price** on the product is the latest cost. The real cost of each order is on its order line, so the same product can come from different distributors at different prices. A product has no default distributor. When a delivery is saved, the received products take that order's cost as their distributor price.
 - **Orders:**
