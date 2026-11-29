@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../data/sample_data.dart';
+import '../data/catalog.dart';
+import '../data/sample_catalog_loader.dart';
 import '../styles/app_styles.dart';
 import '../models/collection.dart';
 import '../models/product.dart';
@@ -27,13 +28,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
   /// false = grouped by collection (default), true = every product.
   bool showAll = false;
 
-  List<Product> get filteredProducts => sampleProducts
+  List<Product> get filteredProducts => Catalog.products
       .where(
         (p) => selectedCategoryId == null || p.categoryId == selectedCategoryId,
       )
       .toList();
 
-  List<Collection> get filteredCollections => sampleCollections
+  List<Collection> get filteredCollections => Catalog.collections
       .where(
         (c) => selectedCategoryId == null || c.categoryId == selectedCategoryId,
       )
@@ -62,6 +63,43 @@ class _InventoryScreenState extends State<InventoryScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Reads the products again from Firestore (pull to refresh).
+  Future<void> reload() async {
+    try {
+      await Catalog.load();
+    } catch (e) {
+      debugPrint("Catalog not loaded: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Couldn't load the products"),
+          action: SnackBarAction(label: "RETRY", onPressed: reload),
+        ),
+      );
+    }
+    if (mounted) setState(() {});
+  }
+
+  bool loadingSample = false;
+
+  // TEMPORARY (see sample_catalog_loader.dart).
+  Future<void> loadSample() async {
+    loadingSample = true;
+    setState(() {});
+    try {
+      await loadSampleCatalog();
+    } catch (e) {
+      debugPrint("Sample data not loaded: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Couldn't load the sample data")),
+        );
+      }
+    }
+    loadingSample = false;
+    if (mounted) setState(() {});
+  }
+
   Future<void> openNewProduct() async {
     await Navigator.push(
       context,
@@ -82,14 +120,21 @@ class _InventoryScreenState extends State<InventoryScreen> {
           children: [
             buildHeader(),
             CategoryChips(
-              categories: sampleCategories,
+              categories: Catalog.categories,
               selectedCategoryId: selectedCategoryId,
               onSelected: (categoryId) {
                 selectedCategoryId = categoryId;
                 setState(() {});
               },
             ),
-            Expanded(child: showAll ? buildAllProducts() : buildGrouped()),
+            Expanded(
+              child: Catalog.isEmpty
+                  ? buildEmptyCatalog()
+                  : RefreshIndicator(
+                      onRefresh: reload,
+                      child: showAll ? buildAllProducts() : buildGrouped(),
+                    ),
+            ),
           ],
         ),
       ),
@@ -150,6 +195,39 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
+  /// Nothing in Firestore yet. The sample-data button is temporary, so
+  /// there's something to work with until the store enters its products.
+  Widget buildEmptyCatalog() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text("No products yet", style: AppStyles.sectionTitle),
+            AppStyles.smallSeparator,
+            Text(
+              "Add them with +, or load the sample products to try the app.",
+              textAlign: TextAlign.center,
+            ),
+            AppStyles.mediumSeparator,
+            OutlinedButton.icon(
+              onPressed: loadingSample ? null : loadSample,
+              icon: loadingSample
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(Icons.download),
+              label: Text("LOAD SAMPLE DATA"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Collection cards first, then products that don't belong to a collection.
   Widget buildGrouped() {
     final collections = filteredCollections;
@@ -179,5 +257,5 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   int productCount(Collection collection) =>
-      sampleProducts.where((p) => p.collectionId == collection.id).length;
+      Catalog.products.where((p) => p.collectionId == collection.id).length;
 }

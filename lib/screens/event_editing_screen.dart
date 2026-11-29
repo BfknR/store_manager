@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/catalog.dart';
 import '../data/sample_data.dart';
 import '../models/store_event.dart';
 import '../styles/app_styles.dart';
@@ -341,7 +342,7 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
         decoration: InputDecoration(labelText: "Category"),
         items: [
           DropdownMenuItem(value: null, child: Text("None")),
-          for (final category in sampleCategories)
+          for (final category in Catalog.categories)
             DropdownMenuItem(value: category.id, child: Text(category.name)),
         ],
         onChanged: (value) {

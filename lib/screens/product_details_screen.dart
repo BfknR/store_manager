@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/catalog.dart';
 import '../data/sample_data.dart';
 import '../models/product.dart';
 import '../styles/app_styles.dart';
@@ -22,8 +23,13 @@ class ProductDetailsScreen extends StatefulWidget {
 }
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
-  /// Replaced after a save in A04.
+  /// The latest version from Firestore (starts with the one passed in).
   late Product product = widget.product;
+
+  /// Firestore sends the product again whenever it changes, like the
+  /// recipe detail screen in the class project.
+  late final Stream<Product?> productStream = Catalog.productRepository
+      .watchProduct(widget.product.id);
 
   Future<void> openEditor() async {
     final result = await Navigator.push(
@@ -43,6 +49,16 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return StreamBuilder<Product?>(
+      stream: productStream,
+      builder: (context, snapshot) {
+        if (snapshot.data != null) product = snapshot.data!;
+        return buildScreen(context);
+      },
+    );
+  }
+
+  Widget buildScreen(BuildContext context) {
     const imageHeight = ProductDetailsScreen.imageHeight;
     final colors = Theme.of(context).colorScheme;
     final category = categoryById(product.categoryId);
@@ -51,10 +67,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final needed = neededUnits(
       product,
       sampleEvents,
-      sampleCollections,
+      Catalog.collections,
       today,
     );
-    final reserveEnd = reserveWindowEnd(product, sampleCollections, today);
+    final reserveEnd = reserveWindowEnd(product, Catalog.collections, today);
     final onOrder = onOrderUnits(product.id, sampleOrders, sampleDeliveries);
 
     return Scaffold(

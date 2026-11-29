@@ -52,8 +52,9 @@ Even though the app is custom-made it must be open for new potential clients.
 ### A13 - SplashScreen
 **Purpose:** Start the app, as in the class project (receptari).
 - Navy background with the app icon, "Store Manager", the version and a status line ("Connecting to the backend...").
-- Starts Firebase (`Firebase.initializeApp`). Then, if someone is already signed in, it opens the app (A00); otherwise A14. It replaces itself, so back never returns to it.
-- If Firebase can't start, it says so and shows **Retry**.
+- Starts Firebase (`Firebase.initializeApp`). If nobody is signed in it opens A14. Otherwise it loads the store's categories, collections and products ("Loading products...") and opens the app (A00). It replaces itself, so back never returns to it.
+- A14 comes back here after signing in, so the loading happens in one place.
+- If Firebase can't start or the data can't be loaded, it says so and shows **Retry**.
 
 ### A14 - SignInScreen
 **Purpose:** Sign in before using the app, since Firestore only accepts signed-in users.
@@ -149,6 +150,8 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 
 **Layout notes:**
 - Same header style as before: the number of products (for the selected category) in small text above "INVENTORY", with the show-all toggle on the right, plus the back button since it's now a pushed screen.
+- Pull down to reload the products from Firestore.
+- **Temporary:** with no products in Firestore yet, it says "No products yet" and offers **Load sample data**, which copies the sample categories, collections and products into Firestore (with their sample ids, so the sample orders and events still find them). It will be removed once the store has entered its own products.
 - Cards show the picture, the name, and a short line underneath: the selling price for products, the number of products for collections.
 - Until real images exist, cards show a placeholder icon chosen by product type.
 - In grouped mode, products without a collection (e.g. accessories) show as normal product cards after the collection cards.
@@ -222,7 +225,7 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 - The A01 add menu (**Add product**) also opens it blank.
 - Products can also be created from the order form (A10) with a shorter form, see A10.
 
-Until Firebase is connected, saves and deletes stay in memory and are lost when the app restarts.
+Saves and deletes go to Firestore. Save shows a spinner while waiting, and if it fails a SnackBar offers **Retry** and the form stays open. A03 follows the product live (Firestore snapshots), like the detail screen in the class project.
 
 ---
 
@@ -344,12 +347,12 @@ Based on the class project (receipts_app).
 | ----------- | -------------------------------------------------------------------------------------------- |
 | Navigation  | `Navigator` (push/pop) for detail screens. Bottom bar handled by `HomeScreen` with `IndexedStack` |
 | State       | `setState`                                                                                   |
-| Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (sample data), `lib/utils` (formatting, order and tournament calculations), `lib/repositories`, `lib/styles/app_styles.dart` |
+| Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (`catalog.dart`, sample data), `lib/utils` (formatting, order and tournament calculations), `lib/repositories`, `lib/styles/app_styles.dart` |
 | Tests       | `test/stock_calculations_test.dart` covers order status and the units needed for tournaments; `test/ean_test.dart` covers EAN checking, normalising and prefix search. The calculations take the lists as parameters, so they work the same with Firebase. |
 | Styles      | Shared colours, text styles, separators and the app theme in `AppStyles` (see Colours below) |
-| Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts, `firebase_core`, `firebase_auth` |
+| Packages    | `table_calendar` for the A01 month grid, `fl_chart` for the A05 charts, `firebase_core`, `firebase_auth`, `cloud_firestore` |
 | App ID      | `dev.ajproductions.storemanager` on iOS and Android (replaces the course's `cat.cifovirtual.*`) |
-| Firebase    | Project `store-manager-ajproductions`, Firestore in a Europe location, started in production mode (everything blocked until our rules in 8.3). Set up with `flutterfire configure`, which generated `lib/firebase_options.dart` and the iOS/Android config files. `main()` initialises Firebase before the app starts. Free Spark plan until Cloud Functions are needed. |
+| Firebase    | Project `store-manager-ajproductions`, Firestore in a Europe location, started in production mode. Rules are in `firestore.rules` (deployed with `firebase deploy --only firestore:rules`): for now any signed-in user can read and write `stores/…`; per-store rules come later. Set up with `flutterfire configure`, which generated `lib/firebase_options.dart` and the iOS/Android config files. The splash screen (A13) initialises Firebase. Free Spark plan until Cloud Functions are needed. |
 
 ### Colours
 Taken from the store's website ([elencuentro.infrecuentes.es](https://elencuentro.infrecuentes.es)).
@@ -407,4 +410,16 @@ Firestore collections under `stores/{storeId}/`: `categories`, `collections`, `p
   - If that category has no upcoming collection date, it covers the next 4 weeks.
   - It's only a number of packs to keep aside. It isn't compared with stock, and there's no warning for overselling.
 
-Until Firebase is connected, the screens read sample data from `lib/data/sample_data.dart`, and every change stays in memory.
+### Repositories
+Following the class project (receptari): one abstract class per kind of data and a Firebase version of it, in `lib/repositories`. Each reads and writes `stores/{storeId}/…`; `storeId` is fixed to `el-encuentro` until stores have real accounts.
+
+| Repository | Firebase version | Data |
+| ---------- | ---------------- | ---- |
+| `CatalogRepository` | `FirebaseCatalogRepository` | categories, collections |
+| `ProductRepository` | `FirebaseProductRepository` | products (with `watchProduct` for A03) |
+
+Documents use the item's id as their id and its `toJson()` as their data.
+
+**Catalog** (`lib/data/catalog.dart`) keeps an in-memory copy of the categories, collections and products, loaded through the repositories by the splash screen and updated on every save or delete. Widgets that look a product up while they build (order cards, pickers, the calendar) read this copy instead of waiting for Firestore.
+
+**Still sample data** (`lib/data/sample_data.dart`, in memory, lost on restart): distributors, orders, deliveries, events and sales. They move to Firestore step by step; sales will come from SumUp.

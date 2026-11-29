@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../data/sample_data.dart';
+import '../data/catalog.dart';
 import '../models/product.dart';
 import '../styles/app_styles.dart';
 import '../utils/ean.dart';
@@ -98,9 +98,21 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
     return other == null ? null : "Already used by ${other.name}";
   }
 
+  /// True while waiting for Firestore, so Save and Delete can't run twice.
+  bool busy = false;
+
+  void showError(String message, VoidCallback retry) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: SnackBarAction(label: "RETRY", onPressed: retry),
+      ),
+    );
+  }
+
   // ---------- Actions ----------
 
-  void save() {
+  Future<void> save() async {
     if (!formKey.currentState!.validate()) return;
     final product = Product(
       id: original?.id ?? "p${DateTime.now().millisecondsSinceEpoch}",
@@ -116,7 +128,19 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
       sellingPrice: parsePrice(sellingPriceController.text)!,
       distributorPrice: parsePrice(distributorPriceController.text) ?? 0,
     );
-    saveProduct(product);
+    busy = true;
+    setState(() {});
+    try {
+      await Catalog.saveProduct(product);
+    } catch (e) {
+      debugPrint("Product not saved: $e");
+      if (!mounted) return;
+      busy = false;
+      setState(() {});
+      showError("Couldn't save the product", save);
+      return;
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("Product saved")));
     Navigator.pop(context, product);
@@ -141,7 +165,19 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    deleteProduct(original!.id);
+    busy = true;
+    setState(() {});
+    try {
+      await Catalog.deleteProduct(original!.id);
+    } catch (e) {
+      debugPrint("Product not deleted: $e");
+      if (!mounted) return;
+      busy = false;
+      setState(() {});
+      showError("Couldn't delete the product", confirmDelete);
+      return;
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("Product deleted")));
     Navigator.pop(context, ProductEditingScreen.deleted);
@@ -234,8 +270,14 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: isDirty ? save : null,
-                    child: Text("SAVE"),
+                    onPressed: isDirty && !busy ? save : null,
+                    child: busy
+                        ? SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text("SAVE"),
                   ),
                 ),
               ),
@@ -286,7 +328,7 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
   }
 
   List<Widget> buildProductFields() {
-    final collections = sampleCollections
+    final collections = Catalog.collections
         .where((c) => c.categoryId == categoryId)
         .toList();
     return [
@@ -294,7 +336,7 @@ class _ProductEditingScreenState extends State<ProductEditingScreen> {
         initialValue: categoryId,
         decoration: InputDecoration(labelText: "Category *"),
         items: [
-          for (final category in sampleCategories)
+          for (final category in Catalog.categories)
             DropdownMenuItem(value: category.id, child: Text(category.name)),
         ],
         validator: (value) => value == null ? "Required" : null,

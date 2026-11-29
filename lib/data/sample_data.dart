@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:math';
+
+import 'package:flutter/foundation.dart';
 
 import '../models/collection.dart';
 import '../models/delivery.dart';
@@ -8,8 +11,12 @@ import '../models/product_category.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
 import '../models/store_event.dart';
+import 'catalog.dart';
 
-// Sample data used by the screens until Firebase is connected.
+// Sample data used by the screens until each part moves to Firebase.
+// The categories, collections and products below are only the starting
+// data for sample_catalog_loader.dart and the sample sales: the app reads
+// the real ones from Firestore through Catalog (catalog.dart).
 // Collection names are made up.
 
 final List<ProductCategory> sampleCategories = [
@@ -152,34 +159,9 @@ final List<Product> sampleProducts = [
   ),
 ];
 
-ProductCategory? categoryById(String id) {
-  for (final category in sampleCategories) {
-    if (category.id == id) return category;
-  }
-  return null;
-}
 
-Collection? collectionById(String? id) {
-  for (final collection in sampleCollections) {
-    if (collection.id == id) return collection;
-  }
-  return null;
-}
 
-/// Adds [product], or replaces the one with the same id. In memory only.
-void saveProduct(Product product) {
-  final index = sampleProducts.indexWhere((p) => p.id == product.id);
-  if (index == -1) {
-    sampleProducts.add(product);
-  } else {
-    sampleProducts[index] = product;
-  }
-}
 
-/// Removes the product with [id]. In memory only.
-void deleteProduct(String id) {
-  sampleProducts.removeWhere((p) => p.id == id);
-}
 
 // ---------- Events ----------
 
@@ -274,7 +256,7 @@ final List<StoreEvent> sampleEvents = [
 
 /// All-day release events built from products that have a release date.
 List<StoreEvent> productReleaseEvents() => [
-  for (final product in sampleProducts)
+  for (final product in Catalog.products)
     if (product.releaseDate != null)
       StoreEvent(
         id: "release-${product.id}",
@@ -394,21 +376,7 @@ List<Sale> salesBetween(DateTime from, DateTime to) => [
     if (!sale.date.isBefore(from) && sale.date.isBefore(to)) sale,
 ];
 
-/// The product with this EAN (stored form), other than [exceptId].
-/// Used to stop two products sharing an EAN.
-Product? productByEan(String ean, {String? exceptId}) {
-  for (final product in sampleProducts) {
-    if (product.ean == ean && product.id != exceptId) return product;
-  }
-  return null;
-}
 
-Product? productById(String id) {
-  for (final product in sampleProducts) {
-    if (product.id == id) return product;
-  }
-  return null;
-}
 
 /// Units of a product sold, counted from its sales.
 int soldUnitsOf(String productId) => sampleSales
@@ -583,7 +551,13 @@ void saveDelivery(Delivery delivery) {
     final product = productById(line.productId);
     if (orderLine == null || product == null) continue;
     if (product.distributorPrice != orderLine.unitCost) {
-      saveProduct(product.withDistributorPrice(orderLine.unitCost));
+      // Products are in Firestore already; deliveries move there in the
+      // next step, so for now the price is saved without waiting.
+      unawaited(
+        Catalog.saveProduct(
+          product.withDistributorPrice(orderLine.unitCost),
+        ).catchError((Object e) => debugPrint("Price not saved: $e")),
+      );
     }
   }
   if (index == -1) {

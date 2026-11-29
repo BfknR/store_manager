@@ -1,0 +1,13 @@
+rules_version = '2';
+
+// Store Manager - Firestore security rules.
+// Temporary (Phase 8, step 2): any signed-in user, guests included, can
+// read and write the stores' data. Step 5 limits each user to their own
+// store. Everything outside stores/ stays closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /stores/{storeId}/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

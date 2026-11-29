@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/catalog.dart';
 import '../data/sample_data.dart';
 import '../models/store_event.dart';
 import '../screens/event_editing_screen.dart';
@@ -28,7 +29,7 @@ class EventDetailsDialog extends StatelessWidget {
     );
     if (!context.mounted) return;
     if (action == viewProduct) {
-      final product = sampleProducts.where((p) => p.id == event.productId);
+      final product = Catalog.products.where((p) => p.id == event.productId);
       if (product.isEmpty) return;
       await Navigator.push(
         context,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/catalog.dart';
 import '../data/sample_data.dart';
 import '../models/sale.dart';
 import '../styles/app_styles.dart';

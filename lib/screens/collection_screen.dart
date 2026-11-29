@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/sample_data.dart';
+import '../data/catalog.dart';
 import '../models/collection.dart';
 import '../models/product.dart';
 import '../widgets/product_grid.dart';
@@ -30,7 +30,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final products = sampleProducts
+    final products = Catalog.products
         .where((p) => p.collectionId == widget.collection.id)
         .toList();
     return Scaffold(

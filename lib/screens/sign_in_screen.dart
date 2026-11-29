@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../styles/app_styles.dart';
-import 'home_screen.dart';
+import 'splash_screen.dart';
 
 /// A14 - SignInScreen: for now only "Continue as guest" (Firebase
 /// anonymous sign-in). A guest account can later be linked to an email
@@ -24,9 +24,10 @@ class _SignInScreenState extends State<SignInScreen> {
     try {
       await FirebaseAuth.instance.signInAnonymously();
       if (!mounted) return;
+      // The splash screen loads the store's data, then opens the app.
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => HomeScreen()),
+        MaterialPageRoute(builder: (context) => SplashScreen()),
       );
     } on FirebaseAuthException catch (e) {
       debugPrint("Guest sign-in failed: ${e.code} ${e.message}");

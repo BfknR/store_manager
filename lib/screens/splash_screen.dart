@@ -2,13 +2,16 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import '../data/catalog.dart';
 import '../firebase_options.dart';
 import '../styles/app_styles.dart';
 import 'home_screen.dart';
 import 'sign_in_screen.dart';
 
-/// A13 - SplashScreen: starts Firebase, then opens the app if someone is
-/// signed in, or the sign-in screen if not. Based on the class project.
+/// A13 - SplashScreen: starts Firebase, then, if someone is signed in,
+/// loads the store's products and opens the app; if not, opens the
+/// sign-in screen. Based on the class project. The sign-in screen comes
+/// back here after signing in, so the loading happens in one place.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -31,25 +34,45 @@ class _SplashScreenState extends State<SplashScreen> {
     status = "Connecting to the backend...";
     setState(() {});
     try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
     } catch (e) {
       debugPrint(e.toString());
-      if (!mounted) return;
-      failed = true;
-      status = "Couldn't connect";
-      setState(() {});
+      showFailure("Couldn't connect");
       return;
     }
     if (!mounted) return;
-    // Signed in from a previous launch: straight to the app.
-    final Widget next = FirebaseAuth.instance.currentUser == null
-        ? SignInScreen()
-        : HomeScreen();
+    if (FirebaseAuth.instance.currentUser == null) {
+      open(SignInScreen());
+      return;
+    }
+    status = "Loading products...";
+    setState(() {});
+    try {
+      await Catalog.load();
+    } catch (e) {
+      debugPrint("Catalog not loaded: $e");
+      showFailure("Couldn't load the store's data");
+      return;
+    }
+    open(HomeScreen());
+  }
+
+  void showFailure(String message) {
+    if (!mounted) return;
+    failed = true;
+    status = message;
+    setState(() {});
+  }
+
+  void open(Widget screen) {
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => next),
+      MaterialPageRoute(builder: (context) => screen),
     );
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/catalog.dart';
 import '../data/sample_data.dart';
 import '../models/product.dart';
 import '../styles/app_styles.dart';
@@ -59,7 +60,7 @@ class _ProductPickerState extends State<ProductPicker> {
   /// true while the "Create product" form is shown instead of the list.
   bool creating = false;
 
-  List<Product> get candidates => sampleProducts
+  List<Product> get candidates => Catalog.products
       .where((p) => !widget.excludeIds.contains(p.id))
       .toList();
 
@@ -288,7 +289,10 @@ class _QuickProductFormState extends State<_QuickProductForm> {
     return other == null ? null : "Already used by ${other.name}";
   }
 
-  void save() {
+  /// True while waiting for Firestore.
+  bool saving = false;
+
+  Future<void> save() async {
     if (!formKey.currentState!.validate()) return;
     final ean = normalizeEan(eanController.text);
     final product = Product(
@@ -300,7 +304,24 @@ class _QuickProductFormState extends State<_QuickProductForm> {
       sellingPrice: parsePrice(sellingPriceController.text)!,
       distributorPrice: parsePrice(costController.text)!,
     );
-    saveProduct(product);
+    saving = true;
+    setState(() {});
+    try {
+      await Catalog.saveProduct(product);
+    } catch (e) {
+      debugPrint("Product not created: $e");
+      if (!mounted) return;
+      saving = false;
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Couldn't create the product"),
+          action: SnackBarAction(label: "RETRY", onPressed: save),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text("${product.name} created")),
     );
@@ -333,7 +354,7 @@ class _QuickProductFormState extends State<_QuickProductForm> {
             initialValue: categoryId,
             decoration: InputDecoration(labelText: "Category *"),
             items: [
-              for (final category in sampleCategories)
+              for (final category in Catalog.categories)
                 DropdownMenuItem(
                   value: category.id,
                   child: Text(category.name),
@@ -404,7 +425,16 @@ class _QuickProductFormState extends State<_QuickProductForm> {
             ],
           ),
           AppStyles.mediumSeparator,
-          FilledButton(onPressed: save, child: Text("CREATE AND ADD")),
+          FilledButton(
+            onPressed: saving ? null : save,
+            child: saving
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text("CREATE AND ADD"),
+          ),
         ],
       ),
     );
