@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 
-import '../data/sample_data.dart';
+import '../data/events.dart';
+import '../data/sample_data_loader.dart';
 import '../styles/app_styles.dart';
 import '../widgets/calendar_day_cell.dart';
 import '../widgets/day_view_sheet.dart';
@@ -57,7 +58,23 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return sameMonth ? now : DateTime(focusedDay.year, focusedDay.month, 1);
   }
 
-  /// The + menu: add an event (A07) or a product (A04).
+  // TEMPORARY (see sample_data_loader.dart).
+  Future<void> loadSample() async {
+    try {
+      await loadSampleEvents();
+    } catch (e) {
+      debugPrint("Sample events not loaded: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Couldn't load the sample events")),
+        );
+      }
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// The + menu: add an event (A07) or a product (A04). While there are
+  /// no stored events it also offers the temporary sample events.
   Future<void> openAddMenu() async {
     final choice = await showModalBottomSheet<String>(
       context: context,
@@ -77,11 +94,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
               title: Text("Add product"),
               onTap: () => Navigator.pop(context, "product"),
             ),
+            if (Events.stored.isEmpty)
+              ListTile(
+                leading: Icon(Icons.download),
+                title: Text("Load sample events"),
+                subtitle: Text("Temporary, to try the app"),
+                onTap: () => Navigator.pop(context, "sample"),
+              ),
           ],
         ),
       ),
     );
     if (choice == null || !mounted) return;
+    if (choice == "sample") {
+      await loadSample();
+      return;
+    }
     await Navigator.push(
       context,
       MaterialPageRoute(

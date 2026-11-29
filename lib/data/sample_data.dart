@@ -8,14 +8,14 @@ import '../models/product_category.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
 import '../models/store_event.dart';
-import 'catalog.dart';
 
 // Sample data used by the screens until each part moves to Firebase.
-// The categories, collections, products, distributors, orders and
-// deliveries below are only starting data for sample_data_loader.dart
-// (and the products for the sample sales): the app reads the real ones
-// from Firestore through Catalog (catalog.dart) and Purchases
-// (purchases.dart).
+// The categories, collections, products, distributors, orders,
+// deliveries and events below are only starting data for
+// sample_data_loader.dart (and the products for the sample sales): the
+// app reads the real ones from Firestore through Catalog (catalog.dart),
+// Purchases (purchases.dart) and Events (events.dart). Only the sales
+// are still used directly, until SumUp is connected.
 // Collection names are made up.
 
 final List<ProductCategory> sampleCategories = [
@@ -252,61 +252,6 @@ final List<StoreEvent> sampleEvents = [
     reserve: [ReserveLine(productId: "p1", unitsPerPlayer: 3)],
   ),
 ];
-
-/// All-day release events built from products that have a release date.
-List<StoreEvent> productReleaseEvents() => [
-  for (final product in Catalog.products)
-    if (product.releaseDate != null)
-      StoreEvent(
-        id: "release-${product.id}",
-        title: product.name,
-        type: "Release",
-        categoryId: product.categoryId,
-        start: product.releaseDate!,
-        allDay: true,
-        productId: product.id,
-      ),
-];
-
-/// Events on [day]: stored events (including weekly repeats) and product
-/// releases. All-day events first, then by start time.
-List<StoreEvent> eventsForDay(DateTime day) {
-  final events = [
-    for (final event in sampleEvents)
-      if (event.occursOn(day)) event.onDay(day),
-    for (final event in productReleaseEvents())
-      if (event.occursOn(day)) event,
-  ];
-  events.sort((a, b) {
-    if (a.allDay != b.allDay) return a.allDay ? -1 : 1;
-    return a.start.compareTo(b.start);
-  });
-  return events;
-}
-
-/// Removes the event with [id] (all repeats of a weekly event). In memory only.
-void deleteEvent(String id) {
-  sampleEvents.removeWhere((e) => e.id == id);
-}
-
-/// Adds [event], or replaces the one with the same id. In memory only.
-void saveEvent(StoreEvent event) {
-  final index = sampleEvents.indexWhere((e) => e.id == event.id);
-  if (index == -1) {
-    sampleEvents.add(event);
-  } else {
-    sampleEvents[index] = event;
-  }
-}
-
-/// The stored event with [id] (for weekly events, the original with its
-/// first date), or null for release events and unknown ids.
-StoreEvent? storedEventById(String id) {
-  for (final event in sampleEvents) {
-    if (event.id == id) return event;
-  }
-  return null;
-}
 
 // ---------- Sales ----------
 

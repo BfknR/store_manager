@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
-import '../data/sample_data.dart';
+import '../data/events.dart';
 import '../models/store_event.dart';
 import '../styles/app_styles.dart';
 import '../utils/date_format.dart';

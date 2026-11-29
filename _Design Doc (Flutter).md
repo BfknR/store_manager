@@ -52,7 +52,7 @@ Even though the app is custom-made it must be open for new potential clients.
 ### A13 - SplashScreen
 **Purpose:** Start the app, as in the class project (receptari).
 - Navy background with the app icon, "Store Manager", the version and a status line ("Connecting to the backend...").
-- Starts Firebase (`Firebase.initializeApp`). If nobody is signed in it opens A14. Otherwise it loads the store's data ("Loading the store's data...": categories, collections, products, distributors, orders and deliveries) and opens the app (A00). It replaces itself, so back never returns to it.
+- Starts Firebase (`Firebase.initializeApp`). If nobody is signed in it opens A14. Otherwise it loads the store's data ("Loading the store's data...": categories, collections, products, distributors, orders, deliveries and events) and opens the app (A00). It replaces itself, so back never returns to it.
 - A14 comes back here after signing in, so the loading happens in one place.
 - If Firebase can't start or the data can't be loaded, it says so and shows **Retry**.
 
@@ -102,7 +102,7 @@ Orders took the Inventory tab's place, and the product list (A02) moved to a but
   - Normal events have **Delete**, **Close** and **Edit** (opens A07). Delete asks for confirmation; for a weekly event it removes every week.
   - Release events (generated from a product) have **Close** and **View product** (opens A03) instead, with a note that the date is changed by editing the product.
   - The day view and the month refresh after the pop-up closes.
-- **Add button:** the + opens a small menu with **Add event** (A07) and **Add product** (A04). A new event starts on today's date, or on the 1st when another month is shown.
+- **Add button:** the + opens a small menu with **Add event** (A07) and **Add product** (A04). **Temporary:** while there are no stored events it also offers **Load sample events**. A new event starts on today's date, or on the 1st when another month is shown.
 - **Event colours:** by type. Tournament uses the primary navy, Release orange, Other teal.
 - **Releases:** every product with a release date automatically appears as an all-day Release event on that date. These events aren't stored separately: to change one, edit the product.
 - **Weekly events:** an event can be marked "Repeats weekly" and then shows on the same weekday every week from its start date.
@@ -421,15 +421,16 @@ Following the class project (receptari): one abstract class per kind of data and
 | `ProductRepository` | `FirebaseProductRepository` | products (with `watchProduct` for A03) |
 | `DistributorRepository` | `FirebaseDistributorRepository` | distributors |
 | `OrderRepository` | `FirebaseOrderRepository` | orders and deliveries (lines stored inside each document) |
+| `EventRepository` | `FirebaseEventRepository` | events (a weekly event is one document; release events aren't stored) |
 
 Documents use the item's id as their id and its `toJson()` as their data.
 
 **Catalog** (`lib/data/catalog.dart`) keeps an in-memory copy of the categories, collections and products, loaded through the repositories by the splash screen and updated on every save or delete. Widgets that look a product up while they build (order cards, pickers, the calendar) read this copy instead of waiting for Firestore.
 
-**Purchases** (`lib/data/purchases.dart`) does the same for distributors, orders and deliveries. Every save or delete waits for Firestore first and only then updates the copy, so a failed write never shows data that isn't stored. Saving a delivery also saves the new distributor price of its products.
+**Purchases** (`lib/data/purchases.dart`) does the same for distributors, orders and deliveries, and **Events** (`lib/data/events.dart`) for the calendar's events (with `eventsForDay`, which adds the weekly repeats and the release events built from products). Every save or delete waits for Firestore first and only then updates the copy, so a failed write never shows data that isn't stored. Saving a delivery also saves the new distributor price of its products.
 
-Forms that write (A04, A10, A11, the A12 dialog and the picker's Create product) show a spinner on their button while waiting. If the write fails, the form stays open with **Retry** (a SnackBar, or an error line in the A12 dialog).
+Forms that write (A04, A07, A10, A11, the A12 dialog and the picker's Create product) show a spinner on their button while waiting. If the write fails, the form stays open with **Retry** (a SnackBar, or an error line in the A12 dialog).
 
-**Still sample data** (`lib/data/sample_data.dart`, in memory, lost on restart): events and sales. Events move to Firestore next; sales will come from SumUp.
+**Still sample data** (`lib/data/sample_data.dart`, generated when the app starts): sales, until SumUp is connected.
 
-**Temporary sample-data buttons** (`lib/data/sample_data_loader.dart`): with an empty database, A02 offers **Load sample data** (catalog) and A08 **Load sample orders** (distributors, orders and deliveries). They keep the sample ids so everything still links up, and will be removed once the store has entered its own data.
+**Temporary sample-data buttons** (`lib/data/sample_data_loader.dart`): with an empty database, A02 offers **Load sample data** (catalog), A08 **Load sample orders** (distributors, orders and deliveries) and the A01 add menu **Load sample events**. They keep the sample ids so everything still links up, and will be removed once the store has entered its own data.

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../repositories/store_path.dart';
 import 'catalog.dart';
+import 'events.dart';
 import 'purchases.dart';
 import 'sample_data.dart';
 
@@ -49,4 +50,16 @@ Future<void> loadSamplePurchases() async {
   }
   await batch.commit();
   await Purchases.load();
+}
+
+/// Writes the sample events in one batch, keeping their sample ids, then
+/// reloads [Events]. Tournaments use the sample product ids.
+Future<void> loadSampleEvents() async {
+  final batch = FirebaseFirestore.instance.batch();
+  final events = storeCollection("events");
+  for (final event in sampleEvents) {
+    batch.set(events.doc(event.id), event.toJson());
+  }
+  await batch.commit();
+  await Events.load();
 }

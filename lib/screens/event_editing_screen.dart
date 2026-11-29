@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/catalog.dart';
-import '../data/sample_data.dart';
+import '../data/events.dart';
 import '../models/store_event.dart';
 import '../styles/app_styles.dart';
 import '../utils/date_format.dart';
@@ -97,9 +97,39 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
   DateTime at(TimeOfDay time) =>
       DateTime(date.year, date.month, date.day, time.hour, time.minute);
 
+  /// True while waiting for Firestore, so actions can't run twice.
+  bool busy = false;
+
+  /// Runs [write] (a Firestore save or delete). On failure it shows a
+  /// SnackBar with Retry and returns false, leaving the screen open.
+  Future<bool> runWrite(
+    Future<void> Function() write,
+    String errorText,
+    VoidCallback retry,
+  ) async {
+    busy = true;
+    setState(() {});
+    try {
+      await write();
+      return true;
+    } catch (e) {
+      debugPrint("Event not written: $e");
+      if (!mounted) return false;
+      busy = false;
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorText),
+          action: SnackBarAction(label: "RETRY", onPressed: retry),
+        ),
+      );
+      return false;
+    }
+  }
+
   // ---------- Actions ----------
 
-  void save() {
+  Future<void> save() async {
     final formValid = formKey.currentState!.validate();
     if (!formValid || endBeforeStart) {
       setState(() {}); // shows the end-time error
@@ -119,7 +149,12 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
       players: isTournament && players > 0 ? players : null,
       reserve: isTournament ? reserve : [],
     );
-    saveEvent(event);
+    final saved = await runWrite(
+      () => Events.saveEvent(event),
+      "Couldn't save the event",
+      save,
+    );
+    if (!saved || !mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("Event saved")));
     Navigator.pop(context, event);
@@ -148,7 +183,12 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    deleteEvent(original!.id);
+    final deleted = await runWrite(
+      () => Events.deleteEvent(original!.id),
+      "Couldn't delete the event",
+      confirmDelete,
+    );
+    if (!deleted || !mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("Event deleted")));
     Navigator.pop(context);
@@ -279,8 +319,14 @@ class _EventEditingScreenState extends State<EventEditingScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: isDirty ? save : null,
-                    child: Text("SAVE"),
+                    onPressed: isDirty && !busy ? save : null,
+                    child: busy
+                        ? SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text("SAVE"),
                   ),
                 ),
               ),

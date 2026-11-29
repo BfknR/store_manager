@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
+import '../data/events.dart';
 import '../data/purchases.dart';
 import '../data/sample_data.dart';
 import '../models/product.dart';
@@ -67,7 +68,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final today = DateTime.now();
     final needed = neededUnits(
       product,
-      sampleEvents,
+      Events.stored,
       Catalog.collections,
       today,
     );

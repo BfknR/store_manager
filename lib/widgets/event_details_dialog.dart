@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/catalog.dart';
-import '../data/sample_data.dart';
+import '../data/events.dart';
 import '../models/store_event.dart';
 import '../screens/event_editing_screen.dart';
 import '../screens/product_details_screen.dart';
@@ -82,7 +82,17 @@ class EventDetailsDialog extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    deleteEvent(event.id);
+    try {
+      await Events.deleteEvent(event.id);
+    } catch (e) {
+      debugPrint("Event not deleted: $e");
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Couldn't delete the event. Try again.")),
+      );
+      return;
+    }
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("Event deleted")));
     Navigator.pop(context);
