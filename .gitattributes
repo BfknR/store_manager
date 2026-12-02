@@ -1,0 +1,7 @@
+# Show this repo as Dart on GitHub (platform runner folders are generated code)
+windows/** linguist-vendored
+linux/** linguist-vendored
+macos/** linguist-vendored
+ios/** linguist-vendored
+android/** linguist-vendored
+web/** linguist-vendored
