@@ -1,0 +1,13 @@
+Copyright (c) 2026 Adrián Jaime Pastor. All rights reserved.
+
+This repository is published so the source code can be read as a portfolio
+sample. No license is granted to copy, modify, distribute, sell or publish
+the code, design, logo or any other content in this repository, in whole or
+in part, without written permission from the copyright holder.
+
+El Encuentro, the store this app was built for, has permission from the
+copyright holder to use the app. That permission does not transfer ownership
+of the code and is not a license for anyone else.
+
+Third-party packages listed in pubspec.yaml are not included in this
+repository and stay under their own licenses.

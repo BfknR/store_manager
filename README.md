@@ -59,3 +59,7 @@ flutter run -d chrome --web-port 8080
 Every push to `main` builds the web app and publishes it to the demo with GitHub Actions (`.github/workflows/deploy-web.yml`).
 
 Status: in active development.
+
+## License
+
+All rights reserved. The code is public to read as a portfolio sample, not for reuse. El Encuentro has permission to use the app. See [LICENSE](LICENSE).
