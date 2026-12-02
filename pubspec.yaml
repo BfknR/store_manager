@@ -1,5 +1,5 @@
 name: store_manager
-description: "A new Flutter project."
+description: "Track orders to distributors for a card-game store: what was ordered, what arrived in each delivery and what's still missing."
 publish_to: 'none'
 version: 0.1.0+1
 
