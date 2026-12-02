@@ -5,7 +5,7 @@ import '../utils/number_format.dart';
 import 'image_placeholder.dart';
 import 'inventory_card.dart';
 
-/// Two-column grid of product cards.
+/// Grid of product cards (2 columns on phones, more on wider screens).
 class ProductGrid extends StatelessWidget {
   const ProductGrid({
     super.key,
@@ -31,9 +31,10 @@ class ProductGrid extends StatelessWidget {
   }
 }
 
-/// Grid layout shared by the inventory screens: 2 tall columns.
-const inventoryGridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
-  crossAxisCount: 2,
+/// Grid layout shared by the inventory screens: tall cards at most 220 px
+/// wide, so phones get 2 columns and wider screens (web, tablets) get more.
+const inventoryGridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(
+  maxCrossAxisExtent: 220,
   childAspectRatio: 0.7,
   crossAxisSpacing: 8,
   mainAxisSpacing: 8,

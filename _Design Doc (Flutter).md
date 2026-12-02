@@ -157,7 +157,7 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 | ShowAll      | A toggle that changes between viewing all products or viewing them grouped by collection. Default: grouped by collection.     |
 | Scroll Chips | A horizontal list of chips with all the categories on the inventory. Pressing them changes the active category we are viewing. The first chip is "All". |
 | Back         | A back button in the header returns to Settings (A05).                                                                         |
-| Cards        | 2-column grid of cards. A product card opens ProductDetailsScreen(A03). A collection card opens CollectionScreen(A06). |
+| Cards        | Grid of cards, each at most 220 px wide: 2 columns on phones, more on tablets and the web. A product card opens ProductDetailsScreen(A03). A collection card opens CollectionScreen(A06). |
 
 **Layout notes:**
 - Same header style as before: the number of products (for the selected category) in small text above "INVENTORY", with the show-all toggle on the right, plus the back button since it's now a pushed screen.
@@ -168,7 +168,7 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 - In grouped mode, products without a collection (e.g. accessories) show as normal product cards after the collection cards.
 
 ### A06 - CollectionScreen
-**Purpose:** Show the products of a single collection, in the same 2-column grid as A02, and edit the collection.
+**Purpose:** Show the products of a single collection, in the same grid as A02, and edit the collection.
 
 | Element    | Action                                        |
 | ---------- | --------------------------------------------- |
@@ -358,6 +358,7 @@ Based on the class project (receipts_app).
 | App ID      | `dev.ajproductions.storemanager` on iOS and Android (replaces the course's `cat.cifovirtual.*`) |
 | Firebase    | Project `store-manager-ajproductions`, Firestore in a Europe location, started in production mode. Rules are in `firestore.rules` (deployed with `firebase deploy --only firestore:rules`): a user only reads and writes the data of a store they're a member of (see §6, Stores and members). Set up with `flutterfire configure`, which generated `lib/firebase_options.dart` and the iOS/Android config files. The splash screen (A13) initialises Firebase. Free Spark plan. |
 | App icon    | `Icons.style` in cream `#F4E9C9` on navy `#1C406D`, the same as the splash screen. The masters are in `assets/icon/` (`app_icon.png` and the Android adaptive foreground `app_icon_foreground.png`). Launcher icons for Android, iOS and web are generated with the `flutter_launcher_icons` dev dependency (config in `pubspec.yaml`; rerun `dart run flutter_launcher_icons` after changing the masters). There are no desktop icons because the app is mobile and web only. |
+| Web demo    | Public demo at `https://storemanager.ajproductions.dev`: GitHub Pages with a custom subdomain (DNS `CNAME storemanager → bfknr.github.io`), served at `/` so no `--base-href` is needed. A GitHub Actions workflow builds and deploys it on every push to `main` (being set up). The browser API key and Firebase Auth's authorized domains must allow that address. |
 
 ### Colours
 Taken from the store's website ([elencuentro.infrecuentes.es](https://elencuentro.infrecuentes.es)).
@@ -433,6 +434,8 @@ Each user belongs to one store, which they join with the store's code (A15). Rol
 3. Give the code to the store's staff.
 
 To make someone an owner, change their `role` in `stores/{storeId}/members/{userId}`.
+
+**Demo store:** the public web demo uses its own store, `stores/demo` ("Demo Store"), joined with the public code `DEMO`. It was filled with the sample products, orders and events from Settings. Anyone with the code can change its data, so it must never be used for real data. Real stores keep private codes.
 
 The app keeps the user's membership in `StoreSession` (`lib/data/store_session.dart`), through `MembershipRepository` / `FirebaseMembershipRepository`.
 
