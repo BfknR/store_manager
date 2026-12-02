@@ -1,4 +1,16 @@
-# Store Manager
+<p align="center">
+  <img src="docs/logo.svg" width="120" alt="Store Manager logo">
+</p>
+
+<h1 align="center">Store Manager</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white" alt="Flutter 3.47">
+  <img src="https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white" alt="Dart 3.13">
+  <img src="https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore-FFCA28?logo=firebase&logoColor=black" alt="Firebase Auth and Firestore">
+  <img src="https://img.shields.io/badge/platforms-iOS%20%C2%B7%20Android-1C406D" alt="Platforms: iOS and Android">
+  <img src="https://img.shields.io/badge/status-in%20development-CA0013" alt="Status: in development">
+</p>
 
 Flutter app (iOS and Android) for a card-game store to track orders to distributors: what was ordered, what arrived in each delivery, and what is still missing.
 
