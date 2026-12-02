@@ -5,7 +5,7 @@ up: "[[PROJECT - Desenvolupament d'aplicacions mòbils per a iOS i Android amb F
 
 ## 1. App overview
 **Name:** Store Manager
-**Platforms:** iOS and Android (Flutter)
+**Platforms:** iOS, Android and web (Flutter)
 **Client:** El Encuentro, a hobby store focused on card games which has many problems with distributors and they want to keep a register of what they order and what they receive.
 **Problem it solves:** Distributors sometimes don’t send all the product the store asked for and as they only charge the ones they send, there’s no register of how many they didn’t send.
 
@@ -357,6 +357,7 @@ Based on the class project (receipts_app).
 | Packages    | `table_calendar` for the A01 month grid, `firebase_core`, `firebase_auth`, `cloud_firestore` |
 | App ID      | `dev.ajproductions.storemanager` on iOS and Android (replaces the course's `cat.cifovirtual.*`) |
 | Firebase    | Project `store-manager-ajproductions`, Firestore in a Europe location, started in production mode. Rules are in `firestore.rules` (deployed with `firebase deploy --only firestore:rules`): a user only reads and writes the data of a store they're a member of (see §6, Stores and members). Set up with `flutterfire configure`, which generated `lib/firebase_options.dart` and the iOS/Android config files. The splash screen (A13) initialises Firebase. Free Spark plan. |
+| App icon    | `Icons.style` in cream `#F4E9C9` on navy `#1C406D`, the same as the splash screen. The masters are in `assets/icon/` (`app_icon.png` and the Android adaptive foreground `app_icon_foreground.png`). Launcher icons for Android, iOS and web are generated with the `flutter_launcher_icons` dev dependency (config in `pubspec.yaml`; rerun `dart run flutter_launcher_icons` after changing the masters). There are no desktop icons because the app is mobile and web only. |
 
 ### Colours
 Taken from the store's website ([elencuentro.infrecuentes.es](https://elencuentro.infrecuentes.es)).
