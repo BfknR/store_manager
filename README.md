@@ -8,13 +8,20 @@
   <img src="https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white" alt="Flutter 3.47">
   <img src="https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white" alt="Dart 3.13">
   <img src="https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore-FFCA28?logo=firebase&logoColor=black" alt="Firebase Auth and Firestore">
-  <img src="https://img.shields.io/badge/platforms-iOS%20%C2%B7%20Android-1C406D" alt="Platforms: iOS and Android">
+  <img src="https://img.shields.io/badge/platforms-iOS%20%C2%B7%20Android%20%C2%B7%20Web-1C406D" alt="Platforms: iOS, Android and web">
+  <a href="https://storemanager.ajproductions.dev"><img src="https://img.shields.io/badge/demo-live-2E7D32" alt="Live demo"></a>
   <img src="https://img.shields.io/badge/status-in%20development-CA0013" alt="Status: in development">
 </p>
 
-Flutter app (iOS and Android) for a card-game store to track orders to distributors: what was ordered, what arrived in each delivery, and what is still missing.
+Flutter app (iOS, Android and web) for a card-game store to track orders to distributors: what was ordered, what arrived in each delivery, and what is still missing.
 
 Built for **El Encuentro**, a hobby store whose distributors often ship incomplete orders and only charge for what they send, so nothing kept track of what never arrived. Started as my final project for a Flutter course, built for a real client.
+
+## Try the demo
+
+Open **[storemanager.ajproductions.dev](https://storemanager.ajproductions.dev)**, tap **Continue as guest** and enter the store code **`DEMO`**.
+
+The demo store is filled with sample products, orders and events. It's shared by everyone who opens the demo, so feel free to add or change things, but don't enter anything real. The real store's data is separate and private.
 
 ## Features
 
@@ -42,5 +49,13 @@ flutter pub get
 flutter test   # unit tests
 flutter run
 ```
+
+The web build runs on port 8080, the local port the Firebase API key allows:
+
+```bash
+flutter run -d chrome --web-port 8080
+```
+
+Every push to `main` builds the web app and publishes it to the demo with GitHub Actions (`.github/workflows/deploy-web.yml`).
 
 Status: in active development.
