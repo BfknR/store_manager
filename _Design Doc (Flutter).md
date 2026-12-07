@@ -257,7 +257,7 @@ Saves and deletes go to Firestore. Save shows a spinner while waiting, and if it
    - **Products** (A02), with the number of products and categories ("9 products · 5 categories"). Categories and collections are managed there.
    - **Distributors** (A12), with the number of distributors.
 3. **About:** the app's version.
-4. **Temporary · Sample data:** **Load sample products**, **Load sample orders** and **Load sample events**, each only enabled while that part of the database is empty (it says "Already has data" otherwise). Orders and events use the sample product ids, so the products go first. This section will be removed once the store has entered its own data.
+4. **Temporary · Sample data:** **Load sample products**, **Load sample orders** and **Load sample events**, each only enabled while that part of the database is empty (it says "Already has data" otherwise). Orders and events use the sample product ids, so the products go first. The dates are moved to the current week (see §6, Demo store). This section will be removed once the store has entered its own data.
 
 The lists reload when coming back, so the counts stay right.
 
@@ -351,7 +351,7 @@ Based on the class project (receipts_app).
 | ----------- | -------------------------------------------------------------------------------------------- |
 | Navigation  | `Navigator` (push/pop) for detail screens. Bottom bar handled by `HomeScreen` with `IndexedStack` |
 | State       | `setState`                                                                                   |
-| Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (`catalog.dart`, sample data), `lib/utils` (formatting, order and tournament calculations), `lib/repositories`, `lib/styles/app_styles.dart` |
+| Code layout | `lib/screens`, `lib/widgets`, `lib/models`, `lib/data` (`catalog.dart`, sample data), `assets/sample_data.json`, `lib/utils` (formatting, order and tournament calculations), `lib/repositories`, `lib/styles/app_styles.dart` |
 | Tests       | `test/stock_calculations_test.dart` covers order status and the units needed for tournaments; `test/ean_test.dart` covers EAN checking, normalising and prefix search. The calculations take the lists as parameters, so they work the same with Firebase. |
 | Styles      | Shared colours, text styles, separators and the app theme in `AppStyles` (see Colours below) |
 | Packages    | `table_calendar` for the A01 month grid, `firebase_core`, `firebase_auth`, `cloud_firestore` |
@@ -437,6 +437,12 @@ To make someone an owner, change their `role` in `stores/{storeId}/members/{user
 
 **Demo store:** the public web demo uses its own store, `stores/demo` ("Demo Store"), joined with the public code `DEMO`. It was filled with the sample products, orders and events from Settings. Anyone with the code can change its data, so it must never be used for real data. Real stores keep private codes.
 
+**Demo reset** (being built): visitors can change or delete anything, so the demo store is put back to the sample data once a day.
+- **How:** a scheduled GitHub Actions workflow, next to the deploy one. It runs a script with admin rights that deletes the data of `stores/demo` (everything visitors added too) and writes the sample data again. It keeps `members`, so guests stay joined and don't need the code again. Chosen over a scheduled Cloud Function (needs the Blaze plan) and a reset from the app (would run on visitors' devices and ship with real stores' apps).
+- **One copy of the sample data:** `assets/sample_data.json` holds the categories, collections, products, distributors, orders, deliveries and events. The Settings buttons (A05) and the reset script both read it, through `SampleData` in `lib/data/sample_data.dart`, which is plain Dart (no Flutter) so the script can use it.
+- **Dates stay current:** the file's dates are written for the week of its `anchorDate` (Monday Nov 16, 2026). When loaded they move forward in whole weeks so today falls in that same week, which keeps every weekday (Friday Night Magic stays on Fridays) and the time of day. So the demo always has an order on its way, a partial order, and upcoming tournaments and releases.
+- **Steps:** 1. sample data as JSON with moving dates (done). 2. the reset script, tested by hand. 3. access for GitHub to Firebase. 4. the scheduled workflow. 5. README.
+
 The app keeps the user's membership in `StoreSession` (`lib/data/store_session.dart`), through `MembershipRepository` / `FirebaseMembershipRepository`.
 
 ### Repositories
@@ -458,6 +464,6 @@ Documents use the item's id as their id and its `toJson()` as their data.
 
 Forms that write (A04, A07, A10, A11, the A12 dialog and the picker's Create product) show a spinner on their button while waiting. If the write fails, the form stays open with **Retry** (a SnackBar, or an error line in the A12 dialog).
 
-**Sample data** (`lib/data/sample_data.dart`) is only used by the temporary loader below; the app reads everything from Firestore.
+**Sample data** (`assets/sample_data.json`, read by `SampleData` in `lib/data/sample_data.dart`) is only used by the temporary loader below and the demo reset; the app reads everything from Firestore.
 
-**Temporary sample-data buttons** (`lib/data/sample_data_loader.dart`), all in Settings (A05): **Load sample products** (categories, collections and products), **Load sample orders** (distributors, orders and deliveries) and **Load sample events**, each enabled only while that part is empty. They keep the sample ids so everything still links up, and will be removed once the store has entered its own data.
+**Temporary sample-data buttons** (`lib/data/sample_data_loader.dart`), all in Settings (A05): **Load sample products** (categories, collections and products), **Load sample orders** (distributors, orders and deliveries) and **Load sample events**, each enabled only while that part is empty. They keep the sample ids so everything still links up, move the dates to the current week, and will be removed once the store has entered its own data.

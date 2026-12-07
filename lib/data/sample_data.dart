@@ -6,342 +6,89 @@ import '../models/product_category.dart';
 import '../models/product.dart';
 import '../models/store_event.dart';
 
-// Sample data used by the screens until each part moves to Firebase.
-// The categories, collections, products, distributors, orders,
-// deliveries and events below are only starting data for
-// sample_data_loader.dart: the app reads the real ones from Firestore
-// through Catalog (catalog.dart), Purchases (purchases.dart) and Events
-// (events.dart).
-// Collection names are made up.
+// Sample data for the demo store and Settings > Sample data. The data
+// itself lives in assets/sample_data.json; this file reads it and moves its
+// dates to the current week (design doc §6, Demo store).
+//
+// Plain Dart on purpose (no Flutter imports), so the demo reset script can
+// use it too. Collection, product and distributor names are made up.
 
-final List<ProductCategory> sampleCategories = [
-  ProductCategory(id: "mtg", name: "Magic"),
-  ProductCategory(id: "pkm", name: "Pokémon"),
-  ProductCategory(id: "op", name: "One Piece"),
-  ProductCategory(id: "lor", name: "Lorcana"),
-  ProductCategory(id: "acc", name: "Accessories"),
-];
+/// The date fields of each list in sample_data.json. Release events aren't
+/// in the file: the calendar builds them from product release dates.
+const Map<String, List<String>> sampleDateFields = {
+  "collections": ["releaseDate"],
+  "products": ["releaseDate"],
+  "orders": ["orderDate", "expectedDate"],
+  "deliveries": ["date"],
+  "events": ["start", "end"],
+};
 
-final List<Collection> sampleCollections = [
-  Collection(
-    id: "mtg-1",
-    categoryId: "mtg",
-    name: "Echoes of the Rift",
-    releaseDate: DateTime(2026, 9, 26),
-  ),
-  Collection(
-    id: "mtg-2",
-    categoryId: "mtg",
-    name: "Crown of Embers",
-    releaseDate: DateTime(2026, 12, 5),
-  ),
-  Collection(
-    id: "pkm-1",
-    categoryId: "pkm",
-    name: "Stellar Tides",
-    releaseDate: DateTime(2026, 11, 7),
-  ),
-  Collection(
-    id: "op-1",
-    categoryId: "op",
-    name: "Grand Voyage",
-    releaseDate: DateTime(2026, 10, 17),
-  ),
-  Collection(
-    id: "lor-1",
-    categoryId: "lor",
-    name: "Whispering Woods",
-    releaseDate: DateTime(2026, 8, 29),
-  ),
-];
+/// How many whole weeks the sample dates move so that [today] falls in the
+/// same week as [anchor]. Whole weeks keep every weekday, so a Friday
+/// tournament stays on Fridays.
+int sampleWeeksToShift(DateTime anchor, DateTime today) {
+  final from = DateTime.utc(anchor.year, anchor.month, anchor.day);
+  final to = DateTime.utc(today.year, today.month, today.day);
+  return (to.difference(from).inDays / 7).floor();
+}
 
-final List<Product> sampleProducts = [
-  Product(
-    id: "p1",
-    ean: "8427001000013",
-    name: "Echoes of the Rift - Play Booster",
-    categoryId: "mtg",
-    collectionId: "mtg-1",
-    type: "Booster",
-    releaseDate: DateTime(2026, 9, 26),
-    distributorPrice: 4.10,
-    sellingPrice: 6.00,
-  ),
-  Product(
-    id: "p2",
-    ean: "8427001000020",
-    name: "Echoes of the Rift - Play Booster Display",
-    categoryId: "mtg",
-    collectionId: "mtg-1",
-    type: "Display",
-    releaseDate: DateTime(2026, 9, 26),
-    distributorPrice: 128.00,
-    sellingPrice: 170.00,
-  ),
-  Product(
-    id: "p3",
-    ean: "8427001000037",
-    name: "Crown of Embers - Prerelease Pack",
-    categoryId: "mtg",
-    collectionId: "mtg-2",
-    type: "Prerelease",
-    releaseDate: DateTime(2026, 11, 28),
-    distributorPrice: 24.00,
-    sellingPrice: 32.00,
-  ),
-  Product(
-    id: "p4",
-    ean: "8427001000044",
-    name: "Stellar Tides - Booster",
-    categoryId: "pkm",
-    collectionId: "pkm-1",
-    type: "Booster",
-    releaseDate: DateTime(2026, 11, 7),
-    distributorPrice: 3.20,
-    sellingPrice: 5.00,
-  ),
-  Product(
-    id: "p5",
-    ean: "8427001000051",
-    name: "Stellar Tides - Elite Trainer Box",
-    categoryId: "pkm",
-    collectionId: "pkm-1",
-    type: "Bundle",
-    releaseDate: DateTime(2026, 11, 7),
-    distributorPrice: 38.00,
-    sellingPrice: 55.00,
-  ),
-  Product(
-    id: "p6",
-    ean: "8427001000068",
-    name: "Grand Voyage - Booster",
-    categoryId: "op",
-    collectionId: "op-1",
-    type: "Booster",
-    releaseDate: DateTime(2026, 10, 17),
-    distributorPrice: 2.90,
-    sellingPrice: 4.50,
-  ),
-  Product(
-    id: "p7",
-    ean: "8427001000075",
-    name: "Grand Voyage - Starter Deck",
-    categoryId: "op",
-    collectionId: "op-1",
-    type: "Deck",
-    releaseDate: DateTime(2026, 10, 17),
-    distributorPrice: 9.50,
-    sellingPrice: 14.00,
-  ),
-  Product(
-    id: "p8",
-    ean: "8427001000082",
-    name: "Whispering Woods - Booster",
-    categoryId: "lor",
-    collectionId: "lor-1",
-    type: "Booster",
-    releaseDate: DateTime(2026, 8, 29),
-    distributorPrice: 3.60,
-    sellingPrice: 5.50,
-  ),
-  Product(
-    id: "p9",
-    name: "Card Sleeves (100)",
-    categoryId: "acc",
-    type: "Accessory",
-    distributorPrice: 5.00,
-    sellingPrice: 9.00,
-  ),
-];
+/// Moves an ISO date [weeks] weeks, keeping its time of day (adding days
+/// to the calendar date, not a Duration, so a change to or from summer
+/// time doesn't move 18:00 to 17:00).
+String shiftSampleDate(String iso, int weeks) {
+  final d = DateTime.parse(iso);
+  final day = d.day + weeks * 7;
+  final shifted = d.isUtc
+      ? DateTime.utc(d.year, d.month, day, d.hour, d.minute, d.second)
+      : DateTime(d.year, d.month, day, d.hour, d.minute, d.second);
+  return shifted.toIso8601String();
+}
 
-// ---------- Events ----------
+/// The parsed contents of sample_data.json, with its dates moved to the
+/// week of `today`.
+class SampleData {
+  final List<ProductCategory> categories;
+  final List<Collection> collections;
+  final List<Product> products;
+  final List<Distributor> distributors;
+  final List<Order> orders;
+  final List<Delivery> deliveries;
+  final List<StoreEvent> events;
 
-// Release events are not listed here: they come from product release dates.
-final List<StoreEvent> sampleEvents = [
-  StoreEvent(
-    id: "e1",
-    title: "Commander Night",
-    type: "Tournament",
-    categoryId: "mtg",
-    start: DateTime(2026, 11, 2, 19, 0),
-    end: DateTime(2026, 11, 2, 23, 0),
-  ),
-  StoreEvent(
-    id: "e2",
-    title: "Distributor delivery",
-    type: "Other",
-    start: DateTime(2026, 11, 2, 10, 0),
-    end: DateTime(2026, 11, 2, 11, 0),
-    notes: "Check the order against the invoice.",
-  ),
-  StoreEvent(
-    id: "e3",
-    title: "Pokémon League",
-    type: "Tournament",
-    categoryId: "pkm",
-    start: DateTime(2026, 11, 4, 17, 30),
-    end: DateTime(2026, 11, 4, 20, 0),
-    repeatsWeekly: true,
-    players: 6,
-    reserve: [ReserveLine(productId: "p4", unitsPerPlayer: 1)],
-  ),
-  StoreEvent(
-    id: "e4",
-    title: "Friday Night Magic",
-    type: "Tournament",
-    categoryId: "mtg",
-    start: DateTime(2026, 11, 6, 18, 0),
-    end: DateTime(2026, 11, 6, 22, 0),
-    repeatsWeekly: true,
-    notes: "8 players max.",
-    players: 8,
-    reserve: [ReserveLine(productId: "p1", unitsPerPlayer: 1)],
-  ),
-  StoreEvent(
-    id: "e5",
-    title: "One Piece Store Tournament",
-    type: "Tournament",
-    categoryId: "op",
-    start: DateTime(2026, 11, 21, 10, 0),
-    end: DateTime(2026, 11, 21, 14, 0),
-  ),
-  StoreEvent(
-    id: "e6",
-    title: "Lorcana Casual Day",
-    type: "Tournament",
-    categoryId: "lor",
-    start: DateTime(2026, 11, 26, 18, 0),
-    end: DateTime(2026, 11, 26, 21, 0),
-    players: 6,
-    reserve: [ReserveLine(productId: "p8", unitsPerPlayer: 2)],
-  ),
-  StoreEvent(
-    id: "e7",
-    title: "Crown of Embers Prerelease",
-    type: "Tournament",
-    categoryId: "mtg",
-    start: DateTime(2026, 11, 28, 10, 0),
-    end: DateTime(2026, 11, 28, 20, 0),
-    notes: "One Prerelease Pack (6 boosters) per player.",
-    players: 16,
-    reserve: [ReserveLine(productId: "p3", unitsPerPlayer: 1)],
-  ),
-  StoreEvent(
-    id: "e8",
-    title: "Inventory count",
-    type: "Other",
-    start: DateTime(2026, 11, 30),
-    allDay: true,
-  ),
-  StoreEvent(
-    id: "e9",
-    title: "Christmas Tournament",
-    type: "Tournament",
-    categoryId: "mtg",
-    start: DateTime(2026, 12, 19, 16, 0),
-    end: DateTime(2026, 12, 19, 21, 0),
-    players: 16,
-    reserve: [ReserveLine(productId: "p1", unitsPerPlayer: 3)],
-  ),
-];
+  SampleData._({
+    required this.categories,
+    required this.collections,
+    required this.products,
+    required this.distributors,
+    required this.orders,
+    required this.deliveries,
+    required this.events,
+  });
 
-// ---------- Distributors, orders and deliveries ----------
-// Distributor names and contacts are made up.
+  factory SampleData.fromJson(
+    Map<String, dynamic> json, {
+    required DateTime today,
+  }) {
+    final weeks = sampleWeeksToShift(DateTime.parse(json["anchorDate"]), today);
 
-final List<Distributor> sampleDistributors = [
-  Distributor(
-    id: "d1",
-    name: "Iberian Cards Distribution",
-    email: "orders@iberiancards.example",
-    phone: "+34 600 000 001",
-  ),
-  Distributor(
-    id: "d2",
-    name: "TCG Wholesale Europe",
-    email: "sales@tcgwholesale.example",
-    notes: "Orders close on Mondays.",
-  ),
-];
+    List<Map<String, dynamic>> list(String name) => [
+      for (final item in json[name])
+        {
+          ...item as Map<String, dynamic>,
+          for (final field in sampleDateFields[name] ?? const <String>[])
+            if (item[field] != null)
+              field: shiftSampleDate(item[field], weeks),
+        },
+    ];
 
-final List<Order> sampleOrders = [
-  Order(
-    id: "o1",
-    title: "First order of Echoes of the Rift",
-    distributorId: "d1",
-    orderDate: DateTime(2026, 9, 1),
-    expectedDate: DateTime(2026, 9, 20),
-    lines: [
-      OrderLine(productId: "p1", orderedUnits: 72, unitCost: 4.10),
-      OrderLine(productId: "p2", orderedUnits: 4, unitCost: 128.00),
-    ],
-  ),
-  Order(
-    id: "o2",
-    distributorId: "d2",
-    orderDate: DateTime(2026, 10, 1),
-    expectedDate: DateTime(2026, 10, 14),
-    lines: [
-      OrderLine(productId: "p6", orderedUnits: 48, unitCost: 2.90),
-      OrderLine(productId: "p7", orderedUnits: 10, unitCost: 9.50),
-    ],
-  ),
-  Order(
-    id: "o3",
-    distributorId: "d2",
-    orderDate: DateTime(2026, 10, 20),
-    expectedDate: DateTime(2026, 11, 5),
-    lines: [
-      OrderLine(productId: "p4", orderedUnits: 36, unitCost: 3.20),
-      OrderLine(productId: "p5", orderedUnits: 6, unitCost: 38.00),
-    ],
-  ),
-  Order(
-    id: "o4",
-    title: "Crown of Embers prerelease",
-    distributorId: "d1",
-    orderDate: DateTime(2026, 11, 10),
-    expectedDate: DateTime(2026, 11, 27),
-    notes: "Prerelease packs for the Crown of Embers prerelease.",
-    lines: [
-      OrderLine(productId: "p3", orderedUnits: 24, unitCost: 24.00),
-      OrderLine(productId: "p1", orderedUnits: 36, unitCost: 4.10),
-    ],
-  ),
-];
-
-final List<Delivery> sampleDeliveries = [
-  Delivery(
-    id: "dl1",
-    orderId: "o1",
-    date: DateTime(2026, 9, 22),
-    notes: "12 boosters missing, not on the invoice.",
-    lines: [
-      DeliveryLine(productId: "p1", receivedUnits: 60),
-      DeliveryLine(productId: "p2", receivedUnits: 4),
-    ],
-  ),
-  Delivery(
-    id: "dl2",
-    orderId: "o2",
-    date: DateTime(2026, 10, 14),
-    lines: [
-      DeliveryLine(productId: "p6", receivedUnits: 48),
-      DeliveryLine(productId: "p7", receivedUnits: 8),
-    ],
-  ),
-  Delivery(
-    id: "dl3",
-    orderId: "o3",
-    date: DateTime(2026, 11, 5),
-    lines: [
-      DeliveryLine(productId: "p4", receivedUnits: 24),
-      DeliveryLine(productId: "p5", receivedUnits: 6),
-    ],
-  ),
-  Delivery(
-    id: "dl4",
-    orderId: "o3",
-    date: DateTime(2026, 11, 12),
-    lines: [DeliveryLine(productId: "p4", receivedUnits: 12)],
-  ),
-];
+    return SampleData._(
+      categories: list("categories").map(ProductCategory.fromJson).toList(),
+      collections: list("collections").map(Collection.fromJson).toList(),
+      products: list("products").map(Product.fromJson).toList(),
+      distributors: list("distributors").map(Distributor.fromJson).toList(),
+      orders: list("orders").map(Order.fromJson).toList(),
+      deliveries: list("deliveries").map(Delivery.fromJson).toList(),
+      events: list("events").map(StoreEvent.fromJson).toList(),
+    );
+  }
+}

@@ -1,0 +1,481 @@
+{
+  "description": "Sample data for the demo store and Settings > Sample data. Dates are written for the week of anchorDate and are moved forward in whole weeks when loaded, so the demo always looks current (design doc §6, Demo store).",
+  "anchorDate": "2026-11-16",
+  "categories": [
+    {
+      "id": "mtg",
+      "name": "Magic"
+    },
+    {
+      "id": "pkm",
+      "name": "Pokémon"
+    },
+    {
+      "id": "op",
+      "name": "One Piece"
+    },
+    {
+      "id": "lor",
+      "name": "Lorcana"
+    },
+    {
+      "id": "acc",
+      "name": "Accessories"
+    }
+  ],
+  "collections": [
+    {
+      "id": "mtg-1",
+      "categoryId": "mtg",
+      "name": "Echoes of the Rift",
+      "releaseDate": "2026-09-26T00:00:00.000"
+    },
+    {
+      "id": "mtg-2",
+      "categoryId": "mtg",
+      "name": "Crown of Embers",
+      "releaseDate": "2026-12-05T00:00:00.000"
+    },
+    {
+      "id": "pkm-1",
+      "categoryId": "pkm",
+      "name": "Stellar Tides",
+      "releaseDate": "2026-11-07T00:00:00.000"
+    },
+    {
+      "id": "op-1",
+      "categoryId": "op",
+      "name": "Grand Voyage",
+      "releaseDate": "2026-10-17T00:00:00.000"
+    },
+    {
+      "id": "lor-1",
+      "categoryId": "lor",
+      "name": "Whispering Woods",
+      "releaseDate": "2026-08-29T00:00:00.000"
+    }
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "name": "Echoes of the Rift - Play Booster",
+      "categoryId": "mtg",
+      "collectionId": "mtg-1",
+      "type": "Booster",
+      "ean": "8427001000013",
+      "imageUrl": null,
+      "releaseDate": "2026-09-26T00:00:00.000",
+      "distributorPrice": 4.1,
+      "sellingPrice": 6.0
+    },
+    {
+      "id": "p2",
+      "name": "Echoes of the Rift - Play Booster Display",
+      "categoryId": "mtg",
+      "collectionId": "mtg-1",
+      "type": "Display",
+      "ean": "8427001000020",
+      "imageUrl": null,
+      "releaseDate": "2026-09-26T00:00:00.000",
+      "distributorPrice": 128.0,
+      "sellingPrice": 170.0
+    },
+    {
+      "id": "p3",
+      "name": "Crown of Embers - Prerelease Pack",
+      "categoryId": "mtg",
+      "collectionId": "mtg-2",
+      "type": "Prerelease",
+      "ean": "8427001000037",
+      "imageUrl": null,
+      "releaseDate": "2026-11-28T00:00:00.000",
+      "distributorPrice": 24.0,
+      "sellingPrice": 32.0
+    },
+    {
+      "id": "p4",
+      "name": "Stellar Tides - Booster",
+      "categoryId": "pkm",
+      "collectionId": "pkm-1",
+      "type": "Booster",
+      "ean": "8427001000044",
+      "imageUrl": null,
+      "releaseDate": "2026-11-07T00:00:00.000",
+      "distributorPrice": 3.2,
+      "sellingPrice": 5.0
+    },
+    {
+      "id": "p5",
+      "name": "Stellar Tides - Elite Trainer Box",
+      "categoryId": "pkm",
+      "collectionId": "pkm-1",
+      "type": "Bundle",
+      "ean": "8427001000051",
+      "imageUrl": null,
+      "releaseDate": "2026-11-07T00:00:00.000",
+      "distributorPrice": 38.0,
+      "sellingPrice": 55.0
+    },
+    {
+      "id": "p6",
+      "name": "Grand Voyage - Booster",
+      "categoryId": "op",
+      "collectionId": "op-1",
+      "type": "Booster",
+      "ean": "8427001000068",
+      "imageUrl": null,
+      "releaseDate": "2026-10-17T00:00:00.000",
+      "distributorPrice": 2.9,
+      "sellingPrice": 4.5
+    },
+    {
+      "id": "p7",
+      "name": "Grand Voyage - Starter Deck",
+      "categoryId": "op",
+      "collectionId": "op-1",
+      "type": "Deck",
+      "ean": "8427001000075",
+      "imageUrl": null,
+      "releaseDate": "2026-10-17T00:00:00.000",
+      "distributorPrice": 9.5,
+      "sellingPrice": 14.0
+    },
+    {
+      "id": "p8",
+      "name": "Whispering Woods - Booster",
+      "categoryId": "lor",
+      "collectionId": "lor-1",
+      "type": "Booster",
+      "ean": "8427001000082",
+      "imageUrl": null,
+      "releaseDate": "2026-08-29T00:00:00.000",
+      "distributorPrice": 3.6,
+      "sellingPrice": 5.5
+    },
+    {
+      "id": "p9",
+      "name": "Card Sleeves (100)",
+      "categoryId": "acc",
+      "collectionId": null,
+      "type": "Accessory",
+      "ean": null,
+      "imageUrl": null,
+      "releaseDate": null,
+      "distributorPrice": 5.0,
+      "sellingPrice": 9.0
+    }
+  ],
+  "distributors": [
+    {
+      "id": "d1",
+      "name": "Iberian Cards Distribution",
+      "email": "orders@iberiancards.example",
+      "phone": "+34 600 000 001",
+      "notes": null
+    },
+    {
+      "id": "d2",
+      "name": "TCG Wholesale Europe",
+      "email": "sales@tcgwholesale.example",
+      "phone": null,
+      "notes": "Orders close on Mondays."
+    }
+  ],
+  "orders": [
+    {
+      "id": "o1",
+      "title": "First order of Echoes of the Rift",
+      "distributorId": "d1",
+      "orderDate": "2026-09-01T00:00:00.000",
+      "expectedDate": "2026-09-20T00:00:00.000",
+      "notes": null,
+      "lines": [
+        {
+          "productId": "p1",
+          "orderedUnits": 72,
+          "unitCost": 4.1
+        },
+        {
+          "productId": "p2",
+          "orderedUnits": 4,
+          "unitCost": 128.0
+        }
+      ]
+    },
+    {
+      "id": "o2",
+      "title": null,
+      "distributorId": "d2",
+      "orderDate": "2026-10-01T00:00:00.000",
+      "expectedDate": "2026-10-14T00:00:00.000",
+      "notes": null,
+      "lines": [
+        {
+          "productId": "p6",
+          "orderedUnits": 48,
+          "unitCost": 2.9
+        },
+        {
+          "productId": "p7",
+          "orderedUnits": 10,
+          "unitCost": 9.5
+        }
+      ]
+    },
+    {
+      "id": "o3",
+      "title": null,
+      "distributorId": "d2",
+      "orderDate": "2026-10-20T00:00:00.000",
+      "expectedDate": "2026-11-05T00:00:00.000",
+      "notes": null,
+      "lines": [
+        {
+          "productId": "p4",
+          "orderedUnits": 36,
+          "unitCost": 3.2
+        },
+        {
+          "productId": "p5",
+          "orderedUnits": 6,
+          "unitCost": 38.0
+        }
+      ]
+    },
+    {
+      "id": "o4",
+      "title": "Crown of Embers prerelease",
+      "distributorId": "d1",
+      "orderDate": "2026-11-10T00:00:00.000",
+      "expectedDate": "2026-11-27T00:00:00.000",
+      "notes": "Prerelease packs for the Crown of Embers prerelease.",
+      "lines": [
+        {
+          "productId": "p3",
+          "orderedUnits": 24,
+          "unitCost": 24.0
+        },
+        {
+          "productId": "p1",
+          "orderedUnits": 36,
+          "unitCost": 4.1
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "dl1",
+      "orderId": "o1",
+      "date": "2026-09-22T00:00:00.000",
+      "notes": "12 boosters missing, not on the invoice.",
+      "lines": [
+        {
+          "productId": "p1",
+          "receivedUnits": 60
+        },
+        {
+          "productId": "p2",
+          "receivedUnits": 4
+        }
+      ]
+    },
+    {
+      "id": "dl2",
+      "orderId": "o2",
+      "date": "2026-10-14T00:00:00.000",
+      "notes": null,
+      "lines": [
+        {
+          "productId": "p6",
+          "receivedUnits": 48
+        },
+        {
+          "productId": "p7",
+          "receivedUnits": 8
+        }
+      ]
+    },
+    {
+      "id": "dl3",
+      "orderId": "o3",
+      "date": "2026-11-05T00:00:00.000",
+      "notes": null,
+      "lines": [
+        {
+          "productId": "p4",
+          "receivedUnits": 24
+        },
+        {
+          "productId": "p5",
+          "receivedUnits": 6
+        }
+      ]
+    },
+    {
+      "id": "dl4",
+      "orderId": "o3",
+      "date": "2026-11-12T00:00:00.000",
+      "notes": null,
+      "lines": [
+        {
+          "productId": "p4",
+          "receivedUnits": 12
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "e1",
+      "title": "Commander Night",
+      "type": "Tournament",
+      "categoryId": "mtg",
+      "start": "2026-11-02T19:00:00.000",
+      "end": "2026-11-02T23:00:00.000",
+      "allDay": false,
+      "repeatsWeekly": false,
+      "notes": null,
+      "productId": null,
+      "players": null,
+      "reserve": []
+    },
+    {
+      "id": "e2",
+      "title": "Distributor delivery",
+      "type": "Other",
+      "categoryId": null,
+      "start": "2026-11-02T10:00:00.000",
+      "end": "2026-11-02T11:00:00.000",
+      "allDay": false,
+      "repeatsWeekly": false,
+      "notes": "Check the order against the invoice.",
+      "productId": null,
+      "players": null,
+      "reserve": []
+    },
+    {
+      "id": "e3",
+      "title": "Pokémon League",
+      "type": "Tournament",
+      "categoryId": "pkm",
+      "start": "2026-11-04T17:30:00.000",
+      "end": "2026-11-04T20:00:00.000",
+      "allDay": false,
+      "repeatsWeekly": true,
+      "notes": null,
+      "productId": null,
+      "players": 6,
+      "reserve": [
+        {
+          "productId": "p4",
+          "unitsPerPlayer": 1
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "title": "Friday Night Magic",
+      "type": "Tournament",
+      "categoryId": "mtg",
+      "start": "2026-11-06T18:00:00.000",
+      "end": "2026-11-06T22:00:00.000",
+      "allDay": false,
+      "repeatsWeekly": true,
+      "notes": "8 players max.",
+      "productId": null,
+      "players": 8,
+      "reserve": [
+        {
+          "productId": "p1",
+          "unitsPerPlayer": 1
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "title": "One Piece Store Tournament",
+      "type": "Tournament",
+      "categoryId": "op",
+      "start": "2026-11-21T10:00:00.000",
+      "end": "2026-11-21T14:00:00.000",
+      "allDay": false,
+      "repeatsWeekly": false,
+      "notes": null,
+      "productId": null,
+      "players": null,
+      "reserve": []
+    },
+    {
+      "id": "e6",
+      "title": "Lorcana Casual Day",
+      "type": "Tournament",
+      "categoryId": "lor",
+      "start": "2026-11-26T18:00:00.000",
+      "end": "2026-11-26T21:00:00.000",
+      "allDay": false,
+      "repeatsWeekly": false,
+      "notes": null,
+      "productId": null,
+      "players": 6,
+      "reserve": [
+        {
+          "productId": "p8",
+          "unitsPerPlayer": 2
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "title": "Crown of Embers Prerelease",
+      "type": "Tournament",
+      "categoryId": "mtg",
+      "start": "2026-11-28T10:00:00.000",
+      "end": "2026-11-28T20:00:00.000",
+      "allDay": false,
+      "repeatsWeekly": false,
+      "notes": "One Prerelease Pack (6 boosters) per player.",
+      "productId": null,
+      "players": 16,
+      "reserve": [
+        {
+          "productId": "p3",
+          "unitsPerPlayer": 1
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "title": "Inventory count",
+      "type": "Other",
+      "categoryId": null,
+      "start": "2026-11-30T00:00:00.000",
+      "end": null,
+      "allDay": true,
+      "repeatsWeekly": false,
+      "notes": null,
+      "productId": null,
+      "players": null,
+      "reserve": []
+    },
+    {
+      "id": "e9",
+      "title": "Christmas Tournament",
+      "type": "Tournament",
+      "categoryId": "mtg",
+      "start": "2026-12-19T16:00:00.000",
+      "end": "2026-12-19T21:00:00.000",
+      "allDay": false,
+      "repeatsWeekly": false,
+      "notes": null,
+      "productId": null,
+      "players": 16,
+      "reserve": [
+        {
+          "productId": "p1",
+          "unitsPerPlayer": 3
+        }
+      ]
+    }
+  ]
+}

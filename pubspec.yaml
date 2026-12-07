@@ -22,6 +22,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/sample_data.json
 
 # Launcher icons. Masters in assets/icon/ (Icons.style, cream on navy).
 # Regenerate with: dart run flutter_launcher_icons
