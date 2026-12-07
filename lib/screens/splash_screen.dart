@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_info.dart';
 import '../data/catalog.dart';
+import '../data/demo_reset.dart';
 import '../data/events.dart';
 import '../data/purchases.dart';
 import '../data/store_session.dart';
@@ -16,7 +17,8 @@ import 'sign_in_screen.dart';
 /// A13 - SplashScreen: starts Firebase, then, if someone is signed in,
 /// finds their store (or asks for the store code), loads the store's
 /// products, orders and events and opens the app; if not, opens the
-/// sign-in screen. Based on the class project. The sign-in screen comes
+/// sign-in screen. In the public demo store it first resets the data when
+/// the last reset is a day old (design doc §6, Demo reset). Based on the class project. The sign-in screen comes
 /// back here after signing in, so the loading happens in one place.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -68,6 +70,17 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
     if (!mounted) return;
+    if (isDemoStore) {
+      status = "Preparing the demo...";
+      setState(() {});
+      try {
+        await resetDemoStoreIfDue();
+      } catch (e) {
+        // A failed reset mustn't keep visitors out: open the demo as it is.
+        debugPrint("Demo not reset: $e");
+      }
+      if (!mounted) return;
+    }
     status = "Loading the store's data...";
     setState(() {});
     try {
