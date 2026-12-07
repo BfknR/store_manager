@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_info.dart';
 import '../data/catalog.dart';
+import '../data/demo_reset.dart';
 import '../data/events.dart';
 import '../data/purchases.dart';
 import '../data/sample_data_loader.dart';
@@ -24,6 +25,9 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   /// Which sample-data button is loading, if any.
   String? loadingSample;
+
+  /// Whether the demo is being reset.
+  bool resettingDemo = false;
 
   // Each "open" waits for the screen to close and rebuilds, so the counts
   // stay right.
@@ -68,6 +72,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
       MaterialPageRoute(builder: (context) => SignInScreen()),
       (route) => false,
     );
+  }
+
+  /// Puts the demo store back to the sample data, after asking, then
+  /// reloads the data so every tab shows it (design doc §6, Demo reset).
+  Future<void> confirmDemoReset() async {
+    final reset = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Reset the demo"),
+        content: Text(
+          "Everything added or changed in the demo store will be replaced "
+          "with the sample products, orders and events. This can't be undone.",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text("CANCEL"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text("RESET"),
+          ),
+        ],
+      ),
+    );
+    if (reset != true || !mounted) return;
+    resettingDemo = true;
+    setState(() {});
+    try {
+      await resetDemoStore();
+      await Future.wait([Catalog.load(), Purchases.load(), Events.load()]);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text("Demo reset")));
+      }
+    } catch (e) {
+      debugPrint("Demo not reset: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text("Couldn't reset the demo")));
+      }
+    }
+    resettingDemo = false;
+    if (mounted) setState(() {});
   }
 
   // TEMPORARY (see sample_data_loader.dart).
@@ -171,6 +219,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
+            if (isDemoStore) ...[
+              sectionTitle("Demo"),
+              Card(
+                margin: EdgeInsets.zero,
+                child: ListTile(
+                  enabled: !resettingDemo,
+                  leading: resettingDemo
+                      ? SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(Icons.restart_alt),
+                  title: Text("Reset demo"),
+                  subtitle: Text(
+                    "Put back the sample data. It also resets itself "
+                    "once a day.",
+                  ),
+                  onTap: confirmDemoReset,
+                ),
+              ),
+            ],
             sectionTitle("About"),
             Card(
               margin: EdgeInsets.zero,

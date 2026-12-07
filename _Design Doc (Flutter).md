@@ -256,8 +256,9 @@ Saves and deletes go to Firestore. Save shows a spinner while waiting, and if it
 2. **Store:** rows that open the store's lists:
    - **Products** (A02), with the number of products and categories ("9 products · 5 categories"). Categories and collections are managed there.
    - **Distributors** (A12), with the number of distributors.
-3. **About:** the app's version.
-4. **Temporary · Sample data:** **Load sample products**, **Load sample orders** and **Load sample events**, each only enabled while that part of the database is empty (it says "Already has data" otherwise). Orders and events use the sample product ids, so the products go first. The dates are moved to the current week (see §6, Demo store). This section will be removed once the store has entered its own data.
+3. **Demo** (only in the demo store, §6 Demo reset): **Reset demo**, "Put back the sample data. It also resets itself once a day." It asks first ("Everything added or changed in the demo store will be replaced with the sample products, orders and events. This can't be undone."), shows a spinner while resetting, then reloads the data so every tab shows it and says "Demo reset" (or "Couldn't reset the demo").
+4. **About:** the app's version.
+5. **Temporary · Sample data:** **Load sample products**, **Load sample orders** and **Load sample events**, each only enabled while that part of the database is empty (it says "Already has data" otherwise). Orders and events use the sample product ids, so the products go first. The dates are moved to the current week (see §6, Demo store). This section will be removed once the store has entered its own data.
 
 The lists reload when coming back, so the counts stay right.
 
@@ -446,7 +447,7 @@ To make someone an owner, change their `role` in `stores/{storeId}/members/{user
   ```bash
   FIRESTORE_TOKEN=$(gcloud auth print-access-token) dart run tool/reset_demo.dart --dry-run
   ```
-- **Steps:** 1. sample data as JSON with moving dates (done). 2. the reset script, tested by hand (done, first reset on Dec 7, 2026). 3. the in-app reset logic (done). 4. call it from the splash screen (A13) before loading the data (done, checked on a local build on Dec 7, 2026: the first open reset the demo and a reload within the day didn't). 5. a **Reset demo** button in Settings (A05), only in the demo store. 6. README.
+- **Steps:** 1. sample data as JSON with moving dates (done). 2. the reset script, tested by hand (done, first reset on Dec 7, 2026). 3. the in-app reset logic (done). 4. call it from the splash screen (A13) before loading the data (done, checked on a local build on Dec 7, 2026: the first open reset the demo and a reload within the day didn't). 5. a **Reset demo** button in Settings (A05), only in the demo store (done, checked on a local build on Dec 7, 2026). 6. README.
 
 The app keeps the user's membership in `StoreSession` (`lib/data/store_session.dart`), through `MembershipRepository` / `FirebaseMembershipRepository`.
 
