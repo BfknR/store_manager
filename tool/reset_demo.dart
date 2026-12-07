@@ -74,30 +74,11 @@ Future<void> main(List<String> args) async {
 }
 
 /// The sample data as Firestore documents: full document name → data.
-/// Uses each item's toJson(), as the app's repositories do.
-Map<String, Map<String, dynamic>> sampleDocuments(SampleData sample) {
-  final lists = <String, List<({String id, Map<String, dynamic> data})>>{
-    "categories": [
-      for (final x in sample.categories) (id: x.id, data: x.toJson()),
-    ],
-    "collections": [
-      for (final x in sample.collections) (id: x.id, data: x.toJson()),
-    ],
-    "products": [for (final x in sample.products) (id: x.id, data: x.toJson())],
-    "distributors": [
-      for (final x in sample.distributors) (id: x.id, data: x.toJson()),
-    ],
-    "orders": [for (final x in sample.orders) (id: x.id, data: x.toJson())],
-    "deliveries": [
-      for (final x in sample.deliveries) (id: x.id, data: x.toJson()),
-    ],
-    "events": [for (final x in sample.events) (id: x.id, data: x.toJson())],
-  };
-  return {
-    for (final MapEntry(key: collection, value: items) in lists.entries)
-      for (final item in items) "$storePath/$collection/${item.id}": item.data,
-  };
-}
+Map<String, Map<String, dynamic>> sampleDocuments(SampleData sample) => {
+  for (final MapEntry(key: collection, value: docs) in sample.documents.entries)
+    for (final MapEntry(key: id, value: data) in docs.entries)
+      "$storePath/$collection/$id": data,
+};
 
 /// The writes that reset the store: a delete for every existing document
 /// that isn't a sample one, then a full overwrite of every sample document

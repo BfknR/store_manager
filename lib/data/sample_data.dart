@@ -76,8 +76,7 @@ class SampleData {
         {
           ...item as Map<String, dynamic>,
           for (final field in sampleDateFields[name] ?? const <String>[])
-            if (item[field] != null)
-              field: shiftSampleDate(item[field], weeks),
+            if (item[field] != null) field: shiftSampleDate(item[field], weeks),
         },
     ];
 
@@ -91,4 +90,16 @@ class SampleData {
       events: list("events").map(StoreEvent.fromJson).toList(),
     );
   }
+
+  /// The data as Firestore documents: collection → document id → data,
+  /// using each item's toJson(), as the app's repositories do.
+  Map<String, Map<String, Map<String, dynamic>>> get documents => {
+    "categories": {for (final x in categories) x.id: x.toJson()},
+    "collections": {for (final x in collections) x.id: x.toJson()},
+    "products": {for (final x in products) x.id: x.toJson()},
+    "distributors": {for (final x in distributors) x.id: x.toJson()},
+    "orders": {for (final x in orders) x.id: x.toJson()},
+    "deliveries": {for (final x in deliveries) x.id: x.toJson()},
+    "events": {for (final x in events) x.id: x.toJson()},
+  };
 }
