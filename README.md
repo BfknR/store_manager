@@ -23,6 +23,8 @@ Open **[storemanager.ajproductions.dev](https://storemanager.ajproductions.dev)*
 
 The demo store is filled with sample products, orders and events. It's shared by everyone who opens the demo, so feel free to add or change things, but don't enter anything real. The real store's data is separate and private.
 
+The demo puts itself back to the sample data once a day, with dates moved to the current week so there are always orders on their way and upcoming tournaments. To start over sooner, use **Settings → Reset demo**.
+
 ## Features
 
 - **Orders and deliveries:** ordered, received and pending units per product, with filters by distributor, date and product.
@@ -57,6 +59,12 @@ flutter run -d chrome --web-port 8080
 ```
 
 Every push to `main` builds the web app and publishes it to the demo with GitHub Actions (`.github/workflows/deploy-web.yml`).
+
+The sample data lives in `assets/sample_data.json`. To reset the demo store from a computer (with a Google account that can write to the project's Firestore), drop `--dry-run` once the preview looks right:
+
+```bash
+FIRESTORE_TOKEN=$(gcloud auth print-access-token) dart run tool/reset_demo.dart --dry-run
+```
 
 Status: in active development.
 
