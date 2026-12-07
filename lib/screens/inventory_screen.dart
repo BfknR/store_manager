@@ -4,6 +4,7 @@ import '../data/catalog.dart';
 import '../styles/app_styles.dart';
 import '../models/collection.dart';
 import '../models/product.dart';
+import '../utils/product_search.dart';
 import '../widgets/catalog_dialogs.dart';
 import '../widgets/category_chips.dart';
 import '../widgets/inventory_card.dart';
@@ -12,8 +13,9 @@ import 'collection_screen.dart';
 import 'product_details_screen.dart';
 import 'product_editing_screen.dart';
 
-/// A02 - InventoryScreen: products by category, grouped by collection or all.
-/// Opened from Settings (A05).
+/// A02 - InventoryScreen: products by category, grouped by collection or all,
+/// with a search by name, EAN, category or collection. Opened from
+/// Settings (A05).
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
 
@@ -28,11 +30,41 @@ class _InventoryScreenState extends State<InventoryScreen> {
   /// false = grouped by collection (default), true = every product.
   bool showAll = false;
 
+  final searchController = TextEditingController();
+
+  /// What's typed in the search box.
+  String query = "";
+
+  /// While searching, the grid shows the matching products, flat.
+  bool get searching => query.trim().isNotEmpty;
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
   List<Product> get filteredProducts => Catalog.products
       .where(
         (p) => selectedCategoryId == null || p.categoryId == selectedCategoryId,
       )
       .toList();
+
+  /// Products of the selected category that match the search, best first
+  /// (same ranking as the order picker, plus collection names, no limit).
+  List<Product> get searchResults => searchProducts(
+    filteredProducts,
+    query,
+    (p) => categoryById(p.categoryId)?.name ?? "",
+    collectionName: (p) => collectionById(p.collectionId)?.name ?? "",
+    limit: null,
+  );
+
+  void clearSearch() {
+    searchController.clear();
+    query = "";
+    setState(() {});
+  }
 
   List<Collection> get filteredCollections => Catalog.collections
       .where(
@@ -161,6 +193,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         child: Column(
           children: [
             buildHeader(),
+            if (!Catalog.isEmpty) buildSearchBox(),
             CategoryChips(
               categories: Catalog.categories,
               selectedCategoryId: selectedCategoryId,
@@ -182,7 +215,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   ? buildEmptyCatalog()
                   : RefreshIndicator(
                       onRefresh: reload,
-                      child: showAll ? buildAllProducts() : buildGrouped(),
+                      child: searching
+                          ? buildSearchResults()
+                          : showAll
+                          ? buildAllProducts()
+                          : buildGrouped(),
                     ),
             ),
           ],
@@ -198,8 +235,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   /// Back button, then the product count in small text above "INVENTORY",
   /// like the calendar header, with the show-all toggle on the right.
+  /// While searching, the count is the number of matches.
   Widget buildHeader() {
-    final count = filteredProducts.length;
+    final count = searching ? searchResults.length : filteredProducts.length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 8, 8, 0),
       child: Row(
@@ -228,13 +266,64 @@ class _InventoryScreenState extends State<InventoryScreen> {
             tooltip: showAll ? "Group by collection" : "Show all products",
             isSelected: showAll,
             icon: Icon(Icons.grid_view),
-            onPressed: () {
-              showAll = !showAll;
-              setState(() {});
-            },
+            // Search results are always flat, so the toggle waits.
+            onPressed: searching
+                ? null
+                : () {
+                    showAll = !showAll;
+                    setState(() {});
+                  },
           ),
         ],
       ),
+    );
+  }
+
+  /// Same style as the Orders search box (A08).
+  Widget buildSearchBox() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: TextField(
+        controller: searchController,
+        autocorrect: false,
+        onTapOutside: (_) => FocusScope.of(context).unfocus(),
+        decoration: InputDecoration(
+          hintText: "Search name or EAN",
+          prefixIcon: Icon(Icons.search),
+          suffixIcon: query.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: "Clear search",
+                  icon: Icon(Icons.close),
+                  onPressed: clearSearch,
+                ),
+          border: OutlineInputBorder(),
+          isDense: true,
+        ),
+        onChanged: (text) {
+          query = text;
+          setState(() {});
+        },
+      ),
+    );
+  }
+
+  Widget buildSearchResults() {
+    final results = searchResults;
+    if (results.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text("No products match"),
+            TextButton(onPressed: clearSearch, child: Text("CLEAR SEARCH")),
+          ],
+        ),
+      );
+    }
+    return ProductGrid(
+      products: results,
+      onProductPressed: (product) => openProduct(product),
     );
   }
 
