@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import '../data/catalog.dart';
 import '../data/events.dart';
 import '../models/store_event.dart';
+import '../screens/event_editing_screen.dart';
 import '../styles/app_styles.dart';
 import '../utils/date_format.dart';
 import 'event_details_dialog.dart';
 
-/// Day view: a bottom sheet over the month with every event of one day.
-/// Swipe it down or tap outside to go back to the month.
+/// Day view: a bottom sheet over the month with every event of one day,
+/// and a + to add an event on that day. Swipe it down or tap outside to
+/// go back to the month.
 class DayViewSheet extends StatefulWidget {
   const DayViewSheet({super.key, required this.day});
 
@@ -38,8 +40,37 @@ class _DayViewSheetState extends State<DayViewSheet> {
     if (mounted) setState(() {});
   }
 
+  /// A07 for a new event starting on this day. The sheet stays open
+  /// underneath and shows the new event when A07 closes.
+  Future<void> addEvent() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EventEditingScreen(initialDate: widget.day),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        buildDay(context),
+        Positioned(
+          right: 16,
+          bottom: 16 + MediaQuery.paddingOf(context).bottom,
+          child: FloatingActionButton(
+            tooltip: "Add event",
+            onPressed: addEvent,
+            child: Icon(Icons.add),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget buildDay(BuildContext context) {
     final day = widget.day;
     final events = eventsForDay(day);
     return Column(
@@ -66,9 +97,22 @@ class _DayViewSheetState extends State<DayViewSheet> {
         ),
         Expanded(
           child: events.isEmpty
-              ? Center(child: Text("No events this day"))
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text("No events this day"),
+                      TextButton.icon(
+                        onPressed: addEvent,
+                        icon: Icon(Icons.add),
+                        label: Text("ADD EVENT"),
+                      ),
+                    ],
+                  ),
+                )
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  // Room at the bottom so the + never covers the last card.
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
                   itemCount: events.length,
                   separatorBuilder: (context, index) =>
                       AppStyles.smallSeparator,

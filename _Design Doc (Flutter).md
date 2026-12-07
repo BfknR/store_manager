@@ -40,7 +40,7 @@ Even though the app is custom-made it must be open for new potential clients.
 | A04  | ProductEditingScreen | Updates the data of a product, must have all the fields on ProductDetailsScreen but open to modification. When creating a product it will open a blank version of this screen. |
 | A05  | SettingsScreen       | Third tab: account and sign out, the store, and links to its lists (products, distributors, categories and collections). Replaced the Stats screen.                            |
 | A06  | CollectionScreen     | Products of one collection. Opened from a collection card on A02.                                                                                                              |
-| A07  | EventEditingScreen   | Create or edit an event (tournament, release or other). Opened from A01.                                                                                                       |
+| A07  | EventEditingScreen   | Create or edit an event (tournament, release or other). Opened from A01 (the add menu, the day view's + or an event's Edit).                                                  |
 | A08  | OrdersScreen         | Main tab. Every order to a distributor with its status, with a filter by distributor, date and product.                                                                        |
 | A09  | OrderDetailsScreen   | One order: ordered, received and pending units per product, and its deliveries.                                                                                                |
 | A10  | OrderEditingScreen   | Create or edit an order. Products can be found by name or EAN, or created on the spot.                                                                                   |
@@ -95,6 +95,7 @@ Orders took the Inventory tab's place, and Settings took the Stats tab's place. 
 | AddButton   | Gives the option to add an event or a product.                                  |
 | ViewEvent   | Tapping an event opens a detail pop-up with info on this event.                 |
 | CheckDate   | Tapping on a date opens a day view that shows all events happening that day.    |
+| AddOnDay    | The day view's + opens A07 for a new event on that day.                         |
 | BackToMonth | When day view is open, a back button appears that takes you back to month view. |
 
 **Design (agreed):**
@@ -104,11 +105,12 @@ Orders took the Inventory tab's place, and Settings took the Stats tab's place. 
   - The week starts on Monday, and today is highlighted.
   - Each day cell shows up to 2 small coloured event bars with a shortened title, plus "+N" when there are more.
 - **Day view:** tapping a day opens a bottom sheet covering about 85 % of the screen. It shows the weekday, the date, and one card per event (title, time, type). Swiping it down or tapping outside returns to the month.
+  - A round **+** at its bottom right opens A07 with that day as the date (straight away, no menu: products don't belong to a day). An empty day also shows **Add event** under "No events this day". The sheet stays open underneath, and shows the new event when A07 closes.
 - **Event pop-up:** tapping an event card opens a dialog showing the category, title, type label, weekday and date, time, "Repeats weekly", players, the products needed (e.g. "8 × Play Booster") and notes.
   - Normal events have **Delete**, **Close** and **Edit** (opens A07). Delete asks for confirmation; for a weekly event it removes every week.
   - Release events (generated from a product) have **Close** and **View product** (opens A03) instead, with a note that the date is changed by editing the product.
   - The day view and the month refresh after the pop-up closes.
-- **Add button:** the + opens a small menu with **Add event** (A07) and **Add product** (A04). A new event starts on today's date, or on the 1st when another month is shown.
+- **Add button:** the + opens a small menu with **Add event** (A07) and **Add product** (A04). A new event starts on today's date, or on the 1st when another month is shown. To add one on a given day, use the day view's + instead.
 - **Event colours:** by type. Tournament uses the primary navy, Release orange, Other teal.
 - **Releases:** every product with a release date automatically appears as an all-day Release event on that date. These events aren't stored separately: to change one, edit the product.
 - **Weekly events:** an event can be marked "Repeats weekly" and then shows on the same weekday every week from its start date.
