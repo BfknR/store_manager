@@ -76,7 +76,7 @@ Even though the app is custom-made it must be open for new potential clients.
 ### A00 - Main Scaffold
 The three main screens (A08, A01, A05) share the BottomNavigationBar. It has 3 options, shows icons only without labels, and has Calendar in the middle as the screen the app opens on. Pressing back on another tab returns to Calendar.
 
-Secondary screens (A02–A04, A06, A07, A09–A12) open with `Navigator.push` over the whole app, so the bottom bar is hidden while they're open. The sketches show the bar on those screens too, but we decided to keep navigation simple.
+Secondary screens (A02–A04, A06, A07, A09–A12) open with `Navigator.push` over the whole app, so the bottom bar is hidden while they're open. This keeps navigation simple.
 
 | Tab      | Screen |
 | -------- | ------ |
@@ -86,12 +86,8 @@ Secondary screens (A02–A04, A06, A07, A09–A12) open with `Navigator.push` ov
 
 Orders took the Inventory tab's place, and Settings took the Stats tab's place. The product list (A02, where categories and collections are managed too), distributors (A12) and the account are reached from Settings.
 
-
 ### A01 - CalendarScreen
 **Purpose:** View and edit events (Tournaments and product releases).
-**Sketch:**
-![[CalendarScreen.jpg]]
-![[DayView.jpg]]
 **Actions:**
 
 | Element     | Action                                                                          |
@@ -104,7 +100,7 @@ Orders took the Inventory tab's place, and Settings took the Stats tab's place. 
 **Design (agreed):**
 - **Package:** the month grid uses [`table_calendar`](https://pub.dev/packages/table_calendar). We draw the header, event bars, day view, pop-up and add menu ourselves.
 - **Month view:**
-  - No app bar. The header shows the year in small text above the month name, as in the sketch, with ‹ › arrows; swiping left or right also changes month.
+  - No app bar. The header shows the year in small text above the month name, with ‹ › arrows; swiping left or right also changes month.
   - The week starts on Monday, and today is highlighted.
   - Each day cell shows up to 2 small coloured event bars with a shortened title, plus "+N" when there are more.
 - **Day view:** tapping a day opens a bottom sheet covering about 85 % of the screen. It shows the weekday, the date, and one card per event (title, time, type). Swiping it down or tapping outside returns to the month.
@@ -146,8 +142,6 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 ### A02 - InventoryScreen
 **Purpose:** View and edit the products the store orders, divided by category and collections, and manage the categories and collections themselves, so they live with their products. There is no stock: this is the product list used by orders and tournaments. It is no longer a tab: it opens from Settings (A05).
 
-**Sketch:
-![[InventoryScreen.jpg]]
 **Actions:**
 
 | Element      | Action                                                                                                                         |
@@ -188,9 +182,6 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 ### A03 - ProductDetailsScreen
 **Purpose:** View product details such as units on order and the amount that must be kept for tournaments.
 
-**Sketch:**
-![[ProductDetailScreen.jpg]]
-
 **Actions:**
 
 | Element    | Action                                                   |
@@ -211,9 +202,6 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 
 ### A04 - ProductEditingScreen
 **Purpose:** Create a new product or edit an existing one.
-
-**Sketch:** (superseded by the design below)
-![[ProductEditingScreen.jpg]]
 
 **Layout:** a regular form screen that opens over the whole app.
 - **App bar** with a ✕ close button and the title "Edit product" or "New product". When editing, a ⋮ menu has **Delete product**.
@@ -343,7 +331,6 @@ The lists reload when coming back, so the counts stay right.
 I will mainly use a Firebase database for most the data saved on the app.
 **Auth:** Firebase Auth. For now only anonymous (guest) sign-in, which must be enabled in the console (Authentication → Sign-in method → Anonymous). It will grow into email accounts, each linked to its store, once new clients join.
 The store manages sales and stock in SumUp; the app doesn't connect to it.
-
 
 ## 5. Technical decisions
 Based on the class project (receipts_app).
