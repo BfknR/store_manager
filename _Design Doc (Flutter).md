@@ -441,7 +441,11 @@ To make someone an owner, change their `role` in `stores/{storeId}/members/{user
 - **How:** a scheduled GitHub Actions workflow, next to the deploy one. It runs a script with admin rights that deletes the data of `stores/demo` (everything visitors added too) and writes the sample data again. It keeps `members`, so guests stay joined and don't need the code again. Chosen over a scheduled Cloud Function (needs the Blaze plan) and a reset from the app (would run on visitors' devices and ship with real stores' apps).
 - **One copy of the sample data:** `assets/sample_data.json` holds the categories, collections, products, distributors, orders, deliveries and events. The Settings buttons (A05) and the reset script both read it, through `SampleData` in `lib/data/sample_data.dart`, which is plain Dart (no Flutter) so the script can use it.
 - **Dates stay current:** the file's dates are written for the week of its `anchorDate` (Monday Nov 16, 2026). When loaded they move forward in whole weeks so today falls in that same week, which keeps every weekday (Friday Night Magic stays on Fridays) and the time of day. So the demo always has an order on its way, a partial order, and upcoming tournaments and releases.
-- **Steps:** 1. sample data as JSON with moving dates (done). 2. the reset script, tested by hand. 3. access for GitHub to Firebase. 4. the scheduled workflow. 5. README.
+- **Reset script:** `tool/reset_demo.dart`, plain Dart through Firestore's REST API (no extra packages). It lists every collection of `stores/demo` but `members`, deletes the documents that aren't sample ones and overwrites every sample document (which undoes visitors' edits too), in commits of at most 500 writes, so a reset of the demo's size is all-or-nothing. The store id is fixed in the script, so it can't touch a real store. It needs an access token in `FIRESTORE_TOKEN`, which bypasses the security rules. `--dry-run` only prints, per collection, how many documents would be deleted and written. By hand, from the project root:
+  ```bash
+  FIRESTORE_TOKEN=$(gcloud auth print-access-token) dart run tool/reset_demo.dart --dry-run
+  ```
+- **Steps:** 1. sample data as JSON with moving dates (done). 2. the reset script, tested by hand (done, first reset on Dec 7, 2026). 3. access for GitHub to Firebase. 4. the scheduled workflow. 5. README.
 
 The app keeps the user's membership in `StoreSession` (`lib/data/store_session.dart`), through `MembershipRepository` / `FirebaseMembershipRepository`.
 
