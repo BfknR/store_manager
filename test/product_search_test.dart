@@ -84,4 +84,57 @@ void main() {
       expect(lastOrderCost("b", orders), isNull);
     });
   });
+
+  group("inventory search", () {
+    // Product "e" belongs to Grand Voyage without saying so in its name.
+    final catalog = [
+      ...products,
+      product("e", "Treasure Chest Bundle", "One Piece"),
+    ];
+    String collection(Product p) =>
+        {"d": "Grand Voyage", "e": "Grand Voyage"}[p.id] ?? "";
+    List<String> found(String query) => [
+      for (final p in searchProducts(
+        catalog,
+        query,
+        category,
+        collectionName: collection,
+        limit: null,
+      ))
+        p.id,
+    ];
+
+    test("the collection's name matches its products", () {
+      expect(found("grand voyage"), ["d", "e"]);
+      expect(found("voyage treasure"), ["e"]);
+    });
+
+    test("names still rank before collections", () {
+      expect(
+        matchRank(catalog[4], "One Piece", "treasure",
+            collectionName: "Grand Voyage"),
+        2,
+      );
+      expect(
+        matchRank(catalog[4], "One Piece", "grand",
+            collectionName: "Grand Voyage"),
+        4,
+      );
+    });
+
+    test("the picker ignores collections unless asked", () {
+      expect(ids("grand voyage"), isEmpty);
+    });
+
+    test("no limit returns every match, the picker stops at 8", () {
+      final many = [
+        for (var i = 0; i < 12; i++) product("p$i", "Booster $i", "Magic"),
+      ];
+      expect(searchProducts(many, "booster", category), hasLength(8));
+      expect(
+        searchProducts(many, "booster", category, limit: null),
+        hasLength(12),
+      );
+    });
+  });
 }

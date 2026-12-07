@@ -2,11 +2,11 @@ import '../models/order.dart';
 import '../models/product.dart';
 import 'ean.dart';
 
-// Search for the product picker (design doc A10, "Suggestions while
-// typing"). Pure functions, so they can be tested and work the same with
-// Firebase later.
+// Product search for the product picker (design doc A10, "Suggestions
+// while typing") and the inventory (A02). Pure functions, so they can be
+// tested and work the same with Firebase later.
 
-/// Most suggestions shown while searching.
+/// Most suggestions shown while searching in the picker.
 const int maxSuggestions = 8;
 
 /// Lowercase without accents, one character for one character, so an
@@ -51,9 +51,16 @@ List<(int, int)> matchRanges(String text, String query) {
 
 /// How well [product] matches [query]: lower is better, null is no match.
 /// 0 exact EAN, 1 EAN starts with it, 2 name starts with it, 3 name
-/// contains it, 4 category contains it, 5 every word is in the name or
-/// the category ("pokemon booster").
-int? matchRank(Product product, String categoryName, String query) {
+/// contains it, 4 category or collection contains it, 5 every word is in
+/// the name, the category or the collection ("pokemon booster").
+/// [collectionName] is "" when the product has none, or when the caller
+/// doesn't search collections.
+int? matchRank(
+  Product product,
+  String categoryName,
+  String query, {
+  String collectionName = "",
+}) {
   final trimmed = query.trim();
   if (trimmed.isEmpty) return null;
   final ean = normalizeEan(trimmed);
@@ -65,31 +72,44 @@ int? matchRank(Product product, String categoryName, String query) {
   if (nameMatch == 0) return 2;
   if (nameMatch > 0) return 3;
   if (matchStart(categoryName, trimmed) >= 0) return 4;
+  if (matchStart(collectionName, trimmed) >= 0) return 4;
   final words = queryWords(trimmed);
-  final haystack = "${foldText(product.name)} ${foldText(categoryName)}";
+  final haystack = "${foldText(product.name)} ${foldText(categoryName)} "
+      "${foldText(collectionName)}";
   if (words.length > 1 && words.every(haystack.contains)) return 5;
   return null;
 }
 
-/// Products matching [query], best first, then by name. With an empty
-/// query every product is returned by name, so the list can be browsed.
+/// Products matching [query], best first, then by name, at most [limit]
+/// of them (null: every match, for the inventory). With an empty query
+/// every product is returned by name, so the list can be browsed.
+/// [collectionName] also lets the collection's name match.
 List<Product> searchProducts(
   List<Product> products,
   String query,
-  String Function(Product) categoryName,
-) {
+  String Function(Product) categoryName, {
+  String Function(Product)? collectionName,
+  int? limit = maxSuggestions,
+}) {
   if (query.trim().isEmpty) {
     return [...products]..sort((a, b) => a.name.compareTo(b.name));
   }
   final ranked = <(int, Product)>[
     for (final product in products)
-      if (matchRank(product, categoryName(product), query) case final rank?)
+      if (matchRank(
+            product,
+            categoryName(product),
+            query,
+            collectionName: collectionName?.call(product) ?? "",
+          )
+          case final rank?)
         (rank, product),
   ]..sort((a, b) {
       final byRank = a.$1.compareTo(b.$1);
       return byRank != 0 ? byRank : a.$2.name.compareTo(b.$2.name);
     });
-  return [for (final (_, product) in ranked.take(maxSuggestions)) product];
+  final shown = limit == null ? ranked : ranked.take(limit);
+  return [for (final (_, product) in shown) product];
 }
 
 /// The product with exactly this EAN when [query] is a full, valid EAN.
