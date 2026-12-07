@@ -149,13 +149,15 @@ It uses the same pinned Save button, discard confirmation and delete menu as A04
 | AddButton    | Opens a menu: **Add product** (A04 blank, with the selected chip's category), **Add collection** (the collection dialog for the selected category; with "All" selected it asks for the category) and **Add category**. |
 | Edit category | With a category chip selected, a ✎ button pinned to the right of the chip row opens the category dialog: rename, or delete when nothing uses it. Deleting it goes back to "All". |
 | ShowAll      | A toggle that changes between viewing all products or viewing them grouped by collection. Default: grouped by collection.     |
+| Search box   | "Search name or EAN", between the header and the chips, styled like the A08 search box, with ✕ to clear it. See **Search** below. Hidden while there are no products yet. |
 | Scroll Chips | A horizontal list of chips with all the categories on the inventory. Pressing them changes the active category we are viewing. The first chip is "All". |
 | Back         | A back button in the header returns to Settings (A05).                                                                         |
 | Cards        | Grid of cards, each at most 220 px wide: 2 columns on phones, more on tablets and the web. A product card opens ProductDetailsScreen(A03). A collection card opens CollectionScreen(A06). |
 
 **Layout notes:**
-- Same header style as before: the number of products (for the selected category) in small text above "INVENTORY", with the show-all toggle on the right, plus the back button since it's now a pushed screen.
+- Same header style as before: the number of products (for the selected category, or the number of matches while searching) in small text above "INVENTORY", with the show-all toggle on the right, plus the back button since it's now a pushed screen.
 - Pull down to reload the products from Firestore.
+- **Search:** while something is typed, the grid shows the matching products as a flat list (no collection cards), best match first, with no limit. It uses the A10 picker's ranking (exact EAN, EAN prefix, name start, name, category, every word), and here a product's **collection** name also matches like its category, so "grand voyage" finds every Grand Voyage product even when the name doesn't say it. It only searches the selected chip's category ("All" searches everything). The show-all toggle is disabled while searching. With no match it says "No products match" with **Clear search**.
 - With no products yet, it says "No products yet" and to tap + to add a category, then its collections and products.
 - Cards show the picture, the name, and a short line underneath: the selling price for products, the number of products for collections.
 - Until real images exist, cards show a placeholder icon chosen by product type.
@@ -300,7 +302,7 @@ The lists reload when coming back, so the counts stay right.
   - From the first character for names and categories, and from the third digit for EANs (fewer digits match too much).
   - Digits match from the start of the EAN, also counting the leading 0 of a 12-digit code; text matches anywhere in the name or category, ignoring case and accents ("pokemon" finds "Pokémon").
   - Several words can match separately, each in the name or the category: "pokemon booster" finds "Stellar Tides - Booster" in Pokémon.
-  - Order: exact EAN, then EANs that start with what was typed, then names that start with it, then names that contain it, then categories that contain it, then products where every word matches. Up to 8 suggestions. With an empty search, every product is listed by name.
+  - Order: exact EAN, then EANs that start with what was typed, then names that start with it, then names that contain it, then categories that contain it, then products where every word matches. Up to 8 suggestions. With an empty search, every product is listed by name. The same ranking (`lib/utils/product_search.dart`) drives the A02 search, which also matches collection names and has no limit.
   - Each suggestion shows the name, the category and the EAN, with the typed part in bold, and the last cost it was ordered at.
   - Products already in the order are marked "In order" and can't be added twice.
   - Tapping a suggestion adds it to the order. A full, valid EAN that matches exactly is added straight away, without tapping.
