@@ -9,7 +9,10 @@ import 'splash_screen.dart';
 /// and password, keeping the same user, so a proper login can be added
 /// here without losing anything.
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, this.notice});
+
+  /// Shown in a SnackBar on opening, e.g. why the user was signed out.
+  final String? notice;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -17,6 +20,19 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   bool signingIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final notice = widget.notice;
+    if (notice != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(notice)));
+      });
+    }
+  }
 
   Future<void> continueAsGuest() async {
     signingIn = true;

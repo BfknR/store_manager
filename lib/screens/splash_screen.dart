@@ -7,6 +7,7 @@ import '../data/catalog.dart';
 import '../data/demo_reset.dart';
 import '../data/events.dart';
 import '../data/purchases.dart';
+import '../data/sign_in_check.dart';
 import '../data/store_session.dart';
 import '../firebase_options.dart';
 import '../styles/app_styles.dart';
@@ -53,12 +54,28 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
     if (!mounted) return;
-    if (FirebaseAuth.instance.currentUser == null) {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
       open(SignInScreen());
       return;
     }
     status = "Finding your store...";
     setState(() {});
+    // A saved sign-in can stop working (the guest account was deleted).
+    // Firestore then can't connect and would wait forever, so check the
+    // sign-in first: this refreshes the token only if it has expired.
+    try {
+      await user.getIdToken();
+    } on FirebaseAuthException catch (e) {
+      if (isRejectedSignIn(e.code)) {
+        debugPrint("Saved sign-in rejected: ${e.code} ${e.message}");
+        await FirebaseAuth.instance.signOut();
+        open(SignInScreen(notice: "Your session has ended. Sign in again."));
+        return;
+      }
+      // Offline: carry on, Firestore can still work from its cache.
+    }
+    if (!mounted) return;
     try {
       if (!await StoreSession.load()) {
         open(JoinStoreScreen());

@@ -54,7 +54,7 @@ Even though the app is custom-made it must be open for new potential clients.
 ### A13 - SplashScreen
 **Purpose:** Start the app, as in the class project (receptari).
 - Navy background with the app icon, "Store Manager", the version and a status line ("Connecting to the backend...").
-- Starts Firebase (`Firebase.initializeApp`). If nobody is signed in it opens A14. Otherwise it finds the user's store ("Finding your store..."); if they haven't joined one it opens A15. In the demo store it then resets the data if it's due ("Preparing the demo...", see §6, Demo reset); if the reset fails it's only logged and the demo opens as it is, so visitors are never locked out. Then it loads the store's data ("Loading the store's data...": categories, collections, products, distributors, orders, deliveries and events) and opens the app (A00). It replaces itself, so back never returns to it.
+- Starts Firebase (`Firebase.initializeApp`). If nobody is signed in it opens A14. Otherwise it first checks that the saved sign-in still works (`getIdToken`, which refreshes the token only if it has expired). If Firebase rejects it, for example because the guest account was deleted, it signs out and opens A14 with "Your session has ended. Sign in again."; without this check Firestore can't connect and the app waited forever on "Finding your store...". Only a connection problem (`network-request-failed`, `too-many-requests`) keeps the sign-in, since Firestore can still work from its cache; every other error counts as rejected, because Firebase doesn't always give a specific code (on iOS an old guest sign-in came back as an internal error, a deleted one as `user-not-found`). Code: `lib/data/sign_in_check.dart`. Then it finds the user's store ("Finding your store..."); if they haven't joined one it opens A15. In the demo store it then resets the data if it's due ("Preparing the demo...", see §6, Demo reset); if the reset fails it's only logged and the demo opens as it is, so visitors are never locked out. Then it loads the store's data ("Loading the store's data...": categories, collections, products, distributors, orders, deliveries and events) and opens the app (A00). It replaces itself, so back never returns to it.
 - A14 and A15 come back here after signing in and joining, so the loading (and the demo reset) happens in one place.
 - If Firebase can't start or the data can't be loaded, it says so and shows **Retry**.
 
@@ -64,6 +64,7 @@ Even though the app is custom-made it must be open for new potential clients.
 - **Guest** uses Firebase anonymous sign-in: no email or password, but Firebase gives a real user id and the user stays signed in between launches.
 - A proper login comes later. A guest account can then be *linked* to an email and password and keeps the same user, so nothing is lost and no screen needs to change but this one.
 - Errors show a SnackBar with **Retry**; if guest sign-in is disabled in the Firebase console it says so.
+- When A13 signs out a rejected sign-in it opens this screen with a SnackBar saying the session has ended.
 
 ### A15 - JoinStoreScreen
 **Purpose:** Link the signed-in user to their store, so the security rules let them see its data.
